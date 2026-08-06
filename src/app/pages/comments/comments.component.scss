@@ -1,0 +1,38 @@
+/* Notation en etoiles, dessinee en SVG pour un rendu identique partout */
+.ct-rating {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+
+  svg {
+    fill: var(--ct-border);
+    transition: fill .12s ease;
+
+    &.is-filled { fill: #f59e0b; }
+  }
+}
+
+/* Note moyenne, mise en avant a cote du titre de page */
+.ct-average {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: var(--ct-space-3) var(--ct-space-4);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-lg);
+  background: var(--ct-surface);
+}
+
+.ct-average__value {
+  font-size: var(--ct-text-2xl);
+  font-weight: var(--ct-weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ct-primary-600);
+}
+
+.ct-average__label {
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-muted);
+  margin-top: var(--ct-space-1);
+}

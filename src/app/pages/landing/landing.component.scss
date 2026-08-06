@@ -1,0 +1,681 @@
+:host {
+  display: block;
+  // La page publique garde son propre fond, independamment du theme
+  // applique a l'espace d'administration.
+  background: var(--ct-bg);
+}
+
+.ct-pub-contenu {
+  width: min(1180px, calc(100% - 2 * var(--ct-space-6)));
+  margin-inline: auto;
+}
+
+// ── Logo dans un rond ────────────────────────────────────────────────
+.ct-logo-rond {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .45),
+    0 0 0 12px rgba(255, 255, 255, .10),
+    0 0 0 26px rgba(255, 255, 255, .05),
+    0 18px 50px rgba(0, 0, 0, .35);
+  // L'echelle est pilotee par le defilement : on n'anime que la
+  // transformation, laissee au compositeur.
+  transition: transform 180ms var(--ct-ease-sortie);
+  will-change: transform;
+
+  img {
+    width: 78%;
+    height: auto;
+  }
+}
+
+.ct-logo-rond--petit {
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+
+  img { width: 84%; }
+}
+
+// ── Barre de navigation publique ─────────────────────────────────────
+.ct-nav-pub {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  padding: var(--ct-space-4) 0;
+  transition: padding var(--ct-duration-slow) var(--ct-ease),
+              background-color var(--ct-duration-slow) var(--ct-ease),
+              box-shadow var(--ct-duration-slow) var(--ct-ease);
+
+  &.est-condensee {
+    padding: var(--ct-space-2) 0;
+    background: var(--ct-verre-fond);
+    backdrop-filter: var(--ct-verre-flou);
+    -webkit-backdrop-filter: var(--ct-verre-flou);
+    box-shadow: 0 1px 0 var(--ct-border), var(--ct-shadow-sm);
+
+    .ct-nav-pub__liens button { color: var(--ct-text-muted); }
+    .ct-nav-pub__liens button:hover { color: var(--ct-text); }
+  }
+}
+
+.ct-nav-pub__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-5);
+}
+
+.ct-nav-pub__liens {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-5);
+  margin-left: auto;
+
+  button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: var(--ct-text-sm);
+    font-weight: var(--ct-weight-medium);
+    color: rgba(255, 255, 255, .82);
+    cursor: pointer;
+    transition: color var(--ct-duration-fast) var(--ct-ease);
+
+    &:hover { color: #fff; }
+  }
+}
+
+// Acces gestionnaire : deliberement discret, ce n'est pas la porte
+// principale de la page.
+.ct-nav-pub__acces {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--ct-radius-full);
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .09);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: var(--ct-text-sm);
+  font-weight: var(--ct-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease),
+              border-color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover {
+    background: rgba(255, 255, 255, .17);
+    border-color: rgba(255, 255, 255, .42);
+    color: #fff;
+  }
+}
+
+.ct-nav-pub.est-condensee .ct-nav-pub__acces {
+  border-color: var(--ct-border-strong);
+  background: var(--ct-surface);
+  color: var(--ct-text);
+
+  &:hover { background: var(--ct-surface-sunken); }
+}
+
+@media (max-width: 900px) {
+  .ct-nav-pub__liens { display: none; }
+  .ct-nav-pub__acces { margin-left: auto; }
+}
+
+// ── Hero ─────────────────────────────────────────────────────────────
+.ct-hero {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--ct-topbar-height) + var(--ct-space-12)) 0 var(--ct-space-12);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ct-hero__fond {
+  position: absolute;
+  inset: -6% 0;
+  z-index: -2;
+  background: url('/assets/collecte-terrain.jpg') center 35% / cover no-repeat;
+  will-change: transform;
+}
+
+// Le texte occupant desormais la moitie gauche, l'assombrissement suit :
+// il est dense a gauche pour porter le texte et s'efface a droite, ou la
+// photo doit rester nette. Un voile uniforme ternissait toute l'image.
+.ct-hero__voile {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(95deg,
+      rgba(4, 16, 11, .86) 0%,
+      rgba(4, 16, 11, .68) 32%,
+      rgba(4, 16, 11, .20) 62%,
+      transparent 82%),
+    linear-gradient(180deg,
+      rgba(4, 16, 11, .55) 0%,
+      transparent 34%,
+      rgba(4, 16, 11, .62) 100%),
+    linear-gradient(120deg,
+      rgba(27, 104, 61, .30) 0%,
+      transparent 60%,
+      rgba(12, 54, 78, .22) 100%);
+}
+
+.ct-hero__contenu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  color: #fff;
+  transition: opacity 180ms linear;
+}
+
+.ct-hero__titre {
+  // Borne en ch : la coupure de ligne reste la ou elle est ecrite et la
+  // colonne de droite ne se fait jamais envahir.
+  max-width: 17ch;
+  margin: 0 0 var(--ct-space-5);
+  font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+  font-weight: var(--ct-weight-bold);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, .45);
+}
+
+.ct-hero__texte {
+  max-width: 52ch;
+  margin: 0 0 var(--ct-space-8);
+  font-size: var(--ct-text-lg);
+  line-height: var(--ct-leading-relaxed);
+  color: rgba(255, 255, 255, .88);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, .4);
+}
+
+.ct-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--ct-space-3);
+}
+
+.btn-lg {
+  padding: 0.8rem 1.6rem;
+  font-size: var(--ct-text-md);
+  border-radius: var(--ct-radius-full);
+}
+
+.ct-btn-verre {
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .3);
+  color: #fff;
+
+  &:hover, &:focus {
+    background: rgba(255, 255, 255, .2);
+    border-color: rgba(255, 255, 255, .45);
+    color: #fff;
+  }
+}
+
+.ct-btn-clair {
+  background: #fff;
+  border: 1px solid #fff;
+  color: var(--ct-primary-700);
+
+  &:hover, &:focus {
+    background: rgba(255, 255, 255, .9);
+    color: var(--ct-primary-800);
+  }
+}
+
+// ── Retour en haut ───────────────────────────────────────────────────
+// Absent tant que le hero est a l'ecran, ou il n'aurait rien a faire ;
+// il se leve ensuite et suit le lecteur jusqu'en bas de la page.
+.ct-remonter {
+  position: fixed;
+  right: var(--ct-space-6);
+  bottom: var(--ct-space-6);
+  z-index: 45;
+
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .26);
+  border-radius: 50%;
+  background: rgba(10, 26, 20, .55);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .32);
+  color: #fff;
+  cursor: pointer;
+
+  // Etat de repos : escamote et inerte, pour ne pas capter le pointeur
+  // ni le parcours au clavier tant qu'il est invisible.
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(.9);
+  transition:
+    opacity var(--ct-duration-slow) var(--ct-ease),
+    transform var(--ct-duration-slow) var(--ct-ease-rebond),
+    visibility 0s linear var(--ct-duration-slow),
+    background-color var(--ct-duration-fast) var(--ct-ease),
+    border-color var(--ct-duration-fast) var(--ct-ease);
+
+  &.est-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    transition-delay: 0s;
+  }
+
+  &:hover {
+    background: rgba(27, 104, 61, .72);
+    border-color: rgba(255, 255, 255, .45);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ct-accent-300);
+    outline-offset: 3px;
+  }
+
+  // L'icone passe au-dessus de l'anneau, qui est en position absolue.
+  app-icon { position: relative; z-index: 1; }
+}
+
+// Jauge circulaire : elle se referme a mesure que la page defile et
+// donne au bouton une raison d'etre au-dela du simple retour.
+.ct-remonter__anneau {
+  position: absolute;
+  inset: -1px;
+  width: 52px;
+  height: 52px;
+  // Le trace part de midi plutot que de trois heures.
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.ct-remonter__piste,
+.ct-remonter__jauge {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ct-remonter__piste { stroke: rgba(255, 255, 255, .16); }
+
+.ct-remonter__jauge {
+  stroke: var(--ct-accent-300);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 120ms linear;
+}
+
+@media (max-width: 760px) {
+  .ct-remonter {
+    right: var(--ct-space-4);
+    bottom: var(--ct-space-4);
+  }
+}
+
+// ── Sections ─────────────────────────────────────────────────────────
+.ct-section { padding: var(--ct-space-12) 0; }
+
+.ct-section--alt { background: var(--ct-surface-sunken); }
+
+.ct-section__tete {
+  max-width: 62ch;
+  margin: 0 auto var(--ct-space-10);
+  text-align: center;
+}
+
+.ct-section__etiquette {
+  display: inline-block;
+  margin-bottom: var(--ct-space-3);
+  padding: 0.25em 0.8em;
+  border-radius: var(--ct-radius-full);
+  background: var(--ct-primary-soft);
+  color: var(--ct-primary-700);
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-semibold);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="dark"] .ct-section__etiquette { color: var(--ct-primary-200); }
+
+.ct-section__titre {
+  margin: 0 0 var(--ct-space-3);
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  font-weight: var(--ct-weight-bold);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.ct-section__texte {
+  margin: 0;
+  font-size: var(--ct-text-md);
+  line-height: var(--ct-leading-relaxed);
+  color: var(--ct-text-muted);
+}
+
+// ── Atouts ───────────────────────────────────────────────────────────
+.ct-atouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--ct-space-4);
+}
+
+.ct-atout {
+  padding: var(--ct-space-6);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-lg);
+  background: var(--ct-surface);
+  transition: transform var(--ct-duration-slow) var(--ct-ease-sortie),
+              box-shadow var(--ct-duration-slow) var(--ct-ease-sortie),
+              border-color var(--ct-duration-slow) var(--ct-ease);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--ct-shadow-lg);
+    border-color: var(--ct-primary-300);
+  }
+}
+
+.ct-atout__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--ct-space-4);
+  border-radius: var(--ct-radius);
+  background: var(--ct-primary-soft);
+  color: var(--ct-primary-600);
+}
+
+:root[data-theme="dark"] .ct-atout__icone { color: var(--ct-primary-200); }
+
+.ct-atout__titre {
+  margin: 0 0 var(--ct-space-2);
+  font-size: var(--ct-text-md);
+  font-weight: var(--ct-weight-semibold);
+}
+
+.ct-atout__texte {
+  margin: 0;
+  font-size: var(--ct-text-sm);
+  line-height: var(--ct-leading-relaxed);
+  color: var(--ct-text-muted);
+}
+
+// ── Etapes ───────────────────────────────────────────────────────────
+.ct-etapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--ct-space-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: etape;
+}
+
+.ct-etape {
+  display: flex;
+  gap: var(--ct-space-4);
+  align-items: flex-start;
+}
+
+.ct-etape__numero {
+  flex: 0 0 auto;
+  font-size: var(--ct-text-2xl);
+  font-weight: var(--ct-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  // Chiffre en contour : present sans concurrencer le titre.
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ct-primary-400);
+}
+
+.ct-etape__titre {
+  margin: 0 0 var(--ct-space-2);
+  font-size: var(--ct-text-md);
+  font-weight: var(--ct-weight-semibold);
+}
+
+.ct-etape__texte {
+  margin: 0;
+  font-size: var(--ct-text-sm);
+  line-height: var(--ct-leading-relaxed);
+  color: var(--ct-text-muted);
+}
+
+// ── Terrain ──────────────────────────────────────────────────────────
+.ct-terrain { padding: var(--ct-space-12) 0; }
+
+.ct-terrain__grille {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: var(--ct-space-10);
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .ct-terrain__grille { grid-template-columns: 1fr; gap: var(--ct-space-6); }
+}
+
+.ct-terrain__texte .ct-section__titre { text-align: left; }
+
+.ct-terrain__points {
+  list-style: none;
+  margin: var(--ct-space-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ct-space-3);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--ct-space-3);
+    font-size: var(--ct-text-base);
+  }
+
+  app-icon {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ct-success-soft);
+    color: var(--ct-success);
+  }
+}
+
+.ct-terrain__image {
+  position: relative;
+  margin: 0;
+  border-radius: var(--ct-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--ct-shadow-xl);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    aspect-ratio: 4 / 3;
+    transition: transform 900ms var(--ct-ease-sortie);
+  }
+
+  &:hover img { transform: scale(1.04); }
+
+  figcaption {
+    position: absolute;
+    left: var(--ct-space-4);
+    bottom: var(--ct-space-4);
+    display: flex;
+    flex-direction: column;
+    padding: var(--ct-space-3) var(--ct-space-4);
+    font-size: var(--ct-text-sm);
+
+    span { font-size: var(--ct-text-xs); opacity: .8; }
+  }
+}
+
+// ── Appel a l'action ─────────────────────────────────────────────────
+.ct-appel {
+  padding: var(--ct-space-12) 0;
+  background:
+    radial-gradient(90% 120% at 15% 10%, rgba(55, 168, 224, .35) 0%, transparent 60%),
+    linear-gradient(140deg, var(--ct-primary-700) 0%, var(--ct-primary-900) 100%);
+  color: #fff;
+}
+
+.ct-appel__contenu {
+  text-align: center;
+  max-width: 58ch;
+  margin-inline: auto;
+}
+
+.ct-appel__titre {
+  margin: 0 0 var(--ct-space-3);
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  font-weight: var(--ct-weight-bold);
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.ct-appel__texte {
+  margin: 0 0 var(--ct-space-8);
+  font-size: var(--ct-text-md);
+  color: rgba(255, 255, 255, .82);
+}
+
+// ── Les deux portes d'entree ─────────────────────────────────────────
+.ct-portes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ct-space-4);
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  .ct-portes { grid-template-columns: 1fr; }
+}
+
+.ct-porte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ct-space-2);
+  padding: var(--ct-space-6);
+  transition: transform var(--ct-duration-slow) var(--ct-ease-sortie);
+
+  &:hover { transform: translateY(-3px); }
+}
+
+.ct-porte__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--ct-space-2);
+  border-radius: var(--ct-radius);
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+}
+
+.ct-porte__titre {
+  margin: 0;
+  font-size: var(--ct-text-md);
+  font-weight: var(--ct-weight-semibold);
+  color: #fff;
+}
+
+.ct-porte__texte {
+  margin: 0;
+  font-size: var(--ct-text-sm);
+  line-height: var(--ct-leading-relaxed);
+  color: rgba(255, 255, 255, .78);
+}
+
+.ct-porte__mention {
+  margin-top: auto;
+  padding-top: var(--ct-space-4);
+  font-size: var(--ct-text-xs);
+  color: rgba(255, 255, 255, .6);
+  font-style: italic;
+}
+
+.ct-porte__action {
+  // Colle au bas de la carte pour que les deux portes s'alignent.
+  margin-top: auto;
+  padding-top: 0;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+// ── Pied de page ─────────────────────────────────────────────────────
+.ct-pied {
+  padding: var(--ct-space-8) 0;
+  background: var(--ct-surface-sunken);
+  border-top: 1px solid var(--ct-border);
+}
+
+.ct-pied__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ct-space-6);
+  flex-wrap: wrap;
+}
+
+.ct-pied__marque {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-3);
+
+  img { width: 116px; height: auto; }
+  p { margin: 0; font-size: var(--ct-text-sm); color: var(--ct-text-muted); }
+}
+
+.ct-pied__infos {
+  display: flex;
+  gap: var(--ct-space-5);
+  flex-wrap: wrap;
+  font-size: var(--ct-text-sm);
+  color: var(--ct-text-muted);
+}
+
+// ── Reveler au defilement ────────────────────────────────────────────
+[data-reveler] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--ct-duration-entree) var(--ct-ease-sortie),
+    transform var(--ct-duration-entree) var(--ct-ease-rebond);
+  transition-delay: var(--ct-retard, 0ms);
+
+  &.est-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Sans le respect de cette preference, la page devient inconfortable
+// pour les personnes sensibles au mouvement.
+@media (prefers-reduced-motion: reduce) {
+  [data-reveler] { opacity: 1; transform: none; }
+  .ct-hero__fond { transform: none !important; }
+  .ct-remonter { transition: opacity 120ms linear, visibility 0s; }
+  .ct-remonter.est-visible { transform: none; }
+}

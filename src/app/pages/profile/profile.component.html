@@ -1,0 +1,193 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">Mon profil</h1>
+    <p class="ct-page-head__subtitle">Informations du compte et securite</p>
+  </div>
+</div>
+
+<div *ngIf="chargement" aria-hidden="true">
+  <span class="ct-skeleton ct-skeleton--card"></span>
+</div>
+
+<div class="ct-profil-grid" *ngIf="!chargement && profil as p">
+
+  <!-- Carte identite -->
+  <section class="ct-card ct-profil-identite">
+    <span class="ct-profil-avatar">{{ initiales }}</span>
+
+    <h2 class="ct-profil-nom">{{ p.fullName || p.username }}</h2>
+    <p class="ct-profil-mail">{{ p.email }}</p>
+
+    <span class="ct-badge ct-badge--info">{{ libelleRole(p.role) }}</span>
+
+    <div class="ct-profil-etat">
+      <span class="ct-badge" [ngClass]="p.statut ? 'ct-badge--success' : 'ct-badge--danger'">
+        {{ p.statut ? 'Compte actif' : 'Compte suspendu' }}
+      </span>
+    </div>
+  </section>
+
+  <!-- Details -->
+  <section class="ct-card">
+    <div class="ct-card__header">
+      <h2 class="ct-card__title">Informations personnelles</h2>
+      <button class="btn btn-sm btn-outline-primary" (click)="ouvrirEdition()">
+        <app-icon name="modifier" [size]="15"></app-icon>
+        Modifier
+      </button>
+    </div>
+
+    <dl class="ct-detail-grid">
+      <div>
+        <dt>Nom</dt>
+        <dd>{{ p.nom || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Prenom</dt>
+        <dd>{{ p.prenom || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Adresse email</dt>
+        <dd>{{ p.email }}</dd>
+      </div>
+      <div>
+        <dt>Nom d'utilisateur</dt>
+        <dd>{{ p.username || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Telephone</dt>
+        <dd class="ct-cell-num">{{ p.phone || '—' }}</dd>
+      </div>
+      <div *ngIf="p.role !== 'ADMIN'">
+        <dt>Quartier</dt>
+        <dd>{{ p.quartier || '—' }}</dd>
+      </div>
+      <div *ngIf="p.permis">
+        <dt>Numero de permis</dt>
+        <dd class="ct-cell-num">{{ p.permis }}</dd>
+      </div>
+    </dl>
+
+    <hr>
+
+    <div class="ct-card__header">
+      <div>
+        <h2 class="ct-card__title">Securite</h2>
+        <p class="ct-page-head__subtitle">
+          Mot de passe : 8 caracteres minimum, une majuscule et un chiffre.
+        </p>
+      </div>
+      <button class="btn btn-sm btn-outline-secondary" (click)="ouvrirMotDePasse()">
+        Changer le mot de passe
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Modale : informations personnelles -->
+<div class="ct-modal-backdrop" *ngIf="editOpen">
+  <div class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="titre-modale-profil">
+
+    <div class="ct-modal__head">
+      <div>
+        <h2 class="ct-modal__title" id="titre-modale-profil">Modifier mon profil</h2>
+        <p class="ct-modal__subtitle">Le role et le statut ne sont pas modifiables ici</p>
+      </div>
+      <button class="ct-modal__close" type="button" (click)="fermer()" aria-label="Fermer">
+        <app-icon name="fermer" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <div class="ct-form-grid">
+      <div>
+        <label class="form-label" for="pr-nom">Nom</label>
+        <input id="pr-nom" class="form-control" [(ngModel)]="editForm.nom" />
+      </div>
+
+      <div>
+        <label class="form-label" for="pr-prenom">Prenom</label>
+        <input id="pr-prenom" class="form-control" [(ngModel)]="editForm.prenom" />
+      </div>
+
+      <div>
+        <label class="form-label" for="pr-email">Adresse email</label>
+        <input id="pr-email" class="form-control" type="email" [(ngModel)]="editForm.email" />
+      </div>
+
+      <div>
+        <label class="form-label" for="pr-user">Nom d'utilisateur</label>
+        <input id="pr-user" class="form-control" [(ngModel)]="editForm.username" />
+      </div>
+
+      <div>
+        <label class="form-label" for="pr-tel">Telephone</label>
+        <input id="pr-tel" class="form-control" [(ngModel)]="editForm.phone" placeholder="+228 ..." />
+      </div>
+
+      <div *ngIf="profil?.role !== 'ADMIN'">
+        <label class="form-label" for="pr-quartier">Quartier</label>
+        <input id="pr-quartier" class="form-control" [(ngModel)]="editForm.quartier" />
+      </div>
+    </div>
+
+    <div class="ct-modal__foot">
+      <button class="btn btn-outline-secondary" (click)="fermer()" [disabled]="enregistrement">Annuler</button>
+      <button class="btn btn-success" (click)="enregistrerProfil()" [disabled]="enregistrement">
+        {{ enregistrement ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale : mot de passe -->
+<div class="ct-modal-backdrop" *ngIf="passOpen">
+  <div class="ct-modal ct-modal--etroite" role="dialog" aria-modal="true" aria-labelledby="titre-modale-mdp">
+
+    <div class="ct-modal__head">
+      <div>
+        <h2 class="ct-modal__title" id="titre-modale-mdp">Changer le mot de passe</h2>
+        <p class="ct-modal__subtitle">
+          Au moins 8 caracteres, avec une minuscule, une majuscule et un chiffre.
+        </p>
+      </div>
+      <button class="ct-modal__close" type="button" (click)="fermer()" aria-label="Fermer">
+        <app-icon name="fermer" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <div class="ct-form-grid">
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="mdp-ancien">Mot de passe actuel</label>
+        <input id="mdp-ancien" class="form-control" type="password"
+               autocomplete="current-password" [(ngModel)]="passForm.ancien" />
+      </div>
+
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="mdp-nouveau">Nouveau mot de passe</label>
+        <div class="ct-field__wrap">
+          <input id="mdp-nouveau" class="form-control"
+                 [type]="motDePasseVisible ? 'text' : 'password'"
+                 autocomplete="new-password" [(ngModel)]="passForm.nouveau" />
+          <button type="button" class="ct-field__toggle"
+                  (click)="motDePasseVisible = !motDePasseVisible"
+                  [attr.aria-label]="motDePasseVisible ? 'Masquer' : 'Afficher'">
+            <app-icon [name]="motDePasseVisible ? 'oeil-barre' : 'oeil'" [size]="16"></app-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="mdp-confirm">Confirmer le nouveau mot de passe</label>
+        <input id="mdp-confirm" class="form-control" type="password"
+               autocomplete="new-password" [(ngModel)]="passForm.confirmation" />
+      </div>
+    </div>
+
+    <div class="ct-modal__foot">
+      <button class="btn btn-outline-secondary" (click)="fermer()" [disabled]="enregistrement">Annuler</button>
+      <button class="btn btn-success" (click)="enregistrerMotDePasse()" [disabled]="enregistrement">
+        {{ enregistrement ? 'Enregistrement...' : 'Modifier' }}
+      </button>
+    </div>
+  </div>
+</div>

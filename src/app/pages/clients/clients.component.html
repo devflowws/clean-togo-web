@@ -1,0 +1,158 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">
+      Clients
+      <span class="ct-count" *ngIf="!loading">{{ filtered.length }}</span>
+    </h1>
+    <p class="ct-page-head__subtitle">Comptes des foyers abonnes au service de collecte</p>
+  </div>
+</div>
+
+<section class="ct-card">
+
+  <div class="ct-toolbar">
+    <div class="ct-toolbar__search">
+      <app-icon name="recherche" [size]="16" class="ct-toolbar__search-icon"></app-icon>
+      <input class="form-control" [(ngModel)]="q" (input)="apply()"
+             placeholder="Rechercher un nom, un email, un telephone..."
+             aria-label="Rechercher un client" />
+    </div>
+
+    <button class="btn btn-outline-secondary btn-sm" (click)="q = ''; apply()" *ngIf="q">
+      <app-icon name="fermer" [size]="14"></app-icon>
+      Effacer
+    </button>
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="loading" aria-hidden="true">
+    <span class="ct-skeleton ct-skeleton--row" *ngFor="let i of [1,2,3,4,5]"></span>
+  </div>
+
+  <!-- Tableau -->
+  <div class="ct-table-wrap" *ngIf="!loading && filtered.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Telephone</th>
+          <th>Quartier</th>
+          <th>Statut</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let c of filtered">
+          <td>
+            <div class="ct-identity">
+              <span class="ct-avatar">{{ initiales(c) }}</span>
+              <span class="ct-identity__text">
+                <span class="ct-identity__name">{{ c.prenom }} {{ c.nom }}</span>
+                <span class="ct-identity__sub">{{ c.email }}</span>
+              </span>
+            </div>
+          </td>
+
+          <td class="ct-cell-num">{{ c.phone || '—' }}</td>
+
+          <td>
+            <span class="ct-badge ct-badge--neutral" *ngIf="c.quartier">{{ c.quartier }}</span>
+            <span class="ct-cell-muted" *ngIf="!c.quartier">Non renseigne</span>
+          </td>
+
+          <td>
+            <span class="ct-badge" [ngClass]="c.statut ? 'ct-badge--success' : 'ct-badge--danger'">
+              {{ c.statut ? 'Actif' : 'Suspendu' }}
+            </span>
+          </td>
+
+          <td>
+            <div class="ct-actions">
+              <button class="ct-action" type="button" (click)="openEdit(c)"
+                      title="Modifier" aria-label="Modifier ce client">
+                <app-icon name="modifier" [size]="16"></app-icon>
+              </button>
+              <button class="ct-action ct-action--danger" type="button" (click)="remove(c)"
+                      title="Supprimer" aria-label="Supprimer ce client">
+                <app-icon name="supprimer" [size]="16"></app-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Etat vide -->
+  <app-table-empty *ngIf="!loading && !filtered.length"
+                   [message]="q ? 'Aucun resultat' : 'Aucun client enregistre'"
+                   [detail]="q
+                     ? 'Aucun client ne correspond a votre recherche. Essayez un autre terme.'
+                     : 'Les foyers qui souscrivent au service depuis l\'application mobile apparaitront ici.'"
+                   icone="clients"></app-table-empty>
+</section>
+
+<!-- Modale de modification -->
+<div class="ct-modal-backdrop" *ngIf="editing">
+  <div class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="titre-modale-client">
+
+    <div class="ct-modal__head">
+      <div>
+        <h2 class="ct-modal__title" id="titre-modale-client">Modifier le client</h2>
+        <p class="ct-modal__subtitle">{{ editForm.prenom }} {{ editForm.nom }}</p>
+      </div>
+      <button class="ct-modal__close" type="button" (click)="closeEdit()" aria-label="Fermer">
+        <app-icon name="fermer" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <div class="ct-form-grid">
+      <div>
+        <label class="form-label" for="cl-nom">Nom</label>
+        <input id="cl-nom" class="form-control" [(ngModel)]="editForm.nom" />
+      </div>
+
+      <div>
+        <label class="form-label" for="cl-prenom">Prenom</label>
+        <input id="cl-prenom" class="form-control" [(ngModel)]="editForm.prenom" />
+      </div>
+
+      <div>
+        <label class="form-label" for="cl-email">Email</label>
+        <input id="cl-email" class="form-control" type="email" [(ngModel)]="editForm.email" />
+      </div>
+
+      <div>
+        <label class="form-label" for="cl-tel">Telephone</label>
+        <input id="cl-tel" class="form-control" [(ngModel)]="editForm.phone" placeholder="+228 ..." />
+      </div>
+
+      <div>
+        <label class="form-label" for="cl-user">Nom d'utilisateur</label>
+        <input id="cl-user" class="form-control" [(ngModel)]="editForm.username" />
+      </div>
+
+      <div>
+        <label class="form-label" for="cl-quartier">Quartier</label>
+        <input id="cl-quartier" class="form-control" [(ngModel)]="editForm.quartier"
+               placeholder="Be-Kpota, Tokoin..." />
+      </div>
+
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="cl-statut">Statut du compte</label>
+        <select id="cl-statut" class="form-select" [(ngModel)]="editForm.statut">
+          <option [ngValue]="true">Actif</option>
+          <option [ngValue]="false">Suspendu</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ct-modal__foot">
+      <button class="btn btn-outline-secondary" (click)="closeEdit()" [disabled]="saving">Annuler</button>
+      <button class="btn btn-success" (click)="saveEdit()" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>

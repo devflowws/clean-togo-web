@@ -1,0 +1,239 @@
+// =====================================================================
+//  CleanTogo — Jetons de design
+//
+//  Palette derivee du logo officiel (docs/Logo_CleanTogo.png), couleurs
+//  relevees directement sur le fichier source :
+//    #1B683D  vert foret   — le mot "Clean"
+//    #37A8E0  bleu ciel    — le mot "Togo"
+//    #009641  vert signal  — la fleche de recyclage
+//
+//  Tout est expose en proprietes CSS personnalisees pour que le theme
+//  sombre se contente de reaffecter les memes noms.
+// =====================================================================
+
+:root {
+  // ── Marque : vert foret ────────────────────────────────────────────
+  --ct-primary-50:  #eef7f2;
+  --ct-primary-100: #d5ebdf;
+  --ct-primary-200: #add8c0;
+  --ct-primary-300: #7cbf9c;
+  --ct-primary-400: #4ba274;
+  --ct-primary-500: #2b8355;
+  --ct-primary-600: #1b683d;   // couleur de marque
+  --ct-primary-700: #155331;
+  --ct-primary-800: #114126;
+  --ct-primary-900: #0c2e1b;
+
+  // ── Marque : bleu ciel ─────────────────────────────────────────────
+  --ct-accent-50:  #edf7fd;
+  --ct-accent-100: #d2ecfa;
+  --ct-accent-200: #a6d9f4;
+  --ct-accent-300: #77c5ed;
+  --ct-accent-400: #52b4e6;
+  --ct-accent-500: #37a8e0;    // couleur de marque
+  --ct-accent-600: #2088c0;
+  --ct-accent-700: #186a98;
+  --ct-accent-800: #124e70;
+  --ct-accent-900: #0c364e;
+
+  // ── Neutres ────────────────────────────────────────────────────────
+  // Legerement desatures vers le vert pour s'accorder a la marque.
+  --ct-neutral-0:   #ffffff;
+  --ct-neutral-50:  #f7f9f8;
+  --ct-neutral-100: #eff2f1;
+  --ct-neutral-200: #e2e7e5;
+  --ct-neutral-300: #cbd3d0;
+  --ct-neutral-400: #9ba7a3;
+  --ct-neutral-500: #6e7b77;
+  --ct-neutral-600: #52605c;
+  --ct-neutral-700: #3d4946;
+  --ct-neutral-800: #2a3432;
+  --ct-neutral-900: #1a2321;
+  --ct-neutral-950: #101615;
+
+  // ── Fonds doux de marque ───────────────────────────────────────────
+  // Jetons dedies plutot que les teintes 50 employees directement : le
+  // theme sombre n'a qu'a les reaffecter, sans surcharge par composant.
+  --ct-primary-soft: var(--ct-primary-50);
+  --ct-accent-soft:  var(--ct-accent-50);
+
+  // ── Couleurs semantiques ───────────────────────────────────────────
+  --ct-success: #009641;       // vert signal du logo
+  --ct-success-soft: #e6f5ec;
+  --ct-warning: #b7791f;
+  --ct-warning-soft: #fdf4e3;
+  --ct-danger:  #c53434;
+  --ct-danger-soft: #fdecec;
+  --ct-info:    #2088c0;
+  --ct-info-soft: #e8f4fb;
+
+  // ── Surfaces (theme clair) ─────────────────────────────────────────
+  --ct-bg:            var(--ct-neutral-50);
+  --ct-surface:       var(--ct-neutral-0);
+  --ct-surface-raised:var(--ct-neutral-0);
+  --ct-surface-sunken: var(--ct-neutral-100);
+  --ct-border:        var(--ct-neutral-200);
+  --ct-border-strong: var(--ct-neutral-300);
+
+  /** Couleur des actions principales, eclaircie en theme sombre. */
+  --ct-action:       var(--ct-primary-600);
+  --ct-action-hover: var(--ct-primary-700);
+
+  // ── Texte ──────────────────────────────────────────────────────────
+  --ct-text:          var(--ct-neutral-900);
+  --ct-text-muted:    var(--ct-neutral-500);
+  --ct-text-subtle:   var(--ct-neutral-400);
+  --ct-text-inverse:  var(--ct-neutral-0);
+
+  // ── Navigation laterale ────────────────────────────────────────────
+  --ct-nav-bg:        var(--ct-primary-900);
+  --ct-nav-text:      #b9cdc2;
+  --ct-nav-text-active: var(--ct-neutral-0);
+  --ct-nav-hover:     rgba(255, 255, 255, .07);
+  --ct-nav-active:    rgba(255, 255, 255, .12);
+
+  // ── Typographie ────────────────────────────────────────────────────
+  --ct-font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ct-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  // Echelle modulaire, ratio 1.2
+  --ct-text-xs:   0.75rem;    // 12px
+  --ct-text-sm:   0.8125rem;  // 13px
+  --ct-text-base: 0.875rem;   // 14px — densite adaptee a un back-office
+  --ct-text-md:   1rem;       // 16px
+  --ct-text-lg:   1.125rem;   // 18px
+  --ct-text-xl:   1.375rem;   // 22px
+  --ct-text-2xl:  1.75rem;    // 28px
+  --ct-text-3xl:  2.25rem;    // 36px
+
+  --ct-leading-tight: 1.2;
+  --ct-leading-normal: 1.5;
+  --ct-leading-relaxed: 1.65;
+
+  --ct-weight-normal: 400;
+  --ct-weight-medium: 500;
+  --ct-weight-semibold: 600;
+  --ct-weight-bold: 700;
+
+  --ct-tracking-tight: -0.015em;
+  --ct-tracking-wide: 0.04em;
+
+  // ── Espacement, base 4px ───────────────────────────────────────────
+  --ct-space-1: 0.25rem;
+  --ct-space-2: 0.5rem;
+  --ct-space-3: 0.75rem;
+  --ct-space-4: 1rem;
+  --ct-space-5: 1.25rem;
+  --ct-space-6: 1.5rem;
+  --ct-space-7: 1.75rem;
+  --ct-space-8: 2rem;
+  --ct-space-10: 2.5rem;
+  --ct-space-12: 3rem;
+
+  // ── Rayons ─────────────────────────────────────────────────────────
+  --ct-radius-sm: 6px;
+  --ct-radius:    10px;
+  --ct-radius-lg: 14px;
+  --ct-radius-xl: 18px;
+  --ct-radius-full: 999px;
+
+  // ── Ombres ─────────────────────────────────────────────────────────
+  --ct-shadow-xs: 0 1px 2px rgba(16, 22, 21, .05);
+  --ct-shadow-sm: 0 1px 3px rgba(16, 22, 21, .07), 0 1px 2px rgba(16, 22, 21, .04);
+  --ct-shadow:    0 4px 12px rgba(16, 22, 21, .08), 0 1px 3px rgba(16, 22, 21, .05);
+  --ct-shadow-lg: 0 12px 32px rgba(16, 22, 21, .12), 0 4px 8px rgba(16, 22, 21, .06);
+  --ct-shadow-xl: 0 24px 56px rgba(16, 22, 21, .18);
+  --ct-ring: 0 0 0 3px rgba(55, 168, 224, .35);
+
+  // ── Mouvement ──────────────────────────────────────────────────────
+  --ct-ease: cubic-bezier(.4, 0, .2, 1);
+  // Depassement leger : donne le rebond demande a l'apparition des
+  // elements, sans l'effet ressort caricatural d'un depassement fort.
+  --ct-ease-rebond: cubic-bezier(.34, 1.56, .64, 1);
+  // Deceleration douce, pour les deplacements longs.
+  --ct-ease-sortie: cubic-bezier(.16, 1, .3, 1);
+
+  --ct-duration-fast: 120ms;
+  --ct-duration: 180ms;
+  --ct-duration-slow: 280ms;
+  --ct-duration-entree: 620ms;
+
+  // ── Verre depoli ───────────────────────────────────────────────────
+  --ct-verre-fond: rgba(255, 255, 255, .72);
+  --ct-verre-bordure: rgba(255, 255, 255, .55);
+  --ct-verre-flou: blur(18px) saturate(1.6);
+  --ct-verre-reflet: rgba(255, 255, 255, .65);
+
+  // ── Structure ──────────────────────────────────────────────────────
+  --ct-sidebar-width: 256px;
+  --ct-sidebar-width-collapsed: 68px;
+  --ct-topbar-height: 60px;
+}
+
+// =====================================================================
+//  Theme sombre
+//  Applique via l'attribut data-theme="dark" pose sur <html> par
+//  ThemeService, ou par defaut selon la preference systeme.
+// =====================================================================
+
+@mixin ct-dark-tokens {
+  // Les surfaces se distinguent nettement du fond : dans la version
+  // precedente, navigation, fond et cartes partageaient presque la meme
+  // valeur et l'interface paraissait aplatie.
+  --ct-bg:             #0a0e0d;
+  --ct-surface:        #141b1a;
+  --ct-surface-raised: #1c2523;
+  --ct-surface-sunken: #101716;
+  --ct-border:         #242f2d;
+  --ct-border-strong:  #35423f;
+
+  --ct-text:         #e9efed;
+  --ct-text-muted:   #96a5a1;
+  --ct-text-subtle:  #6b7975;
+  --ct-text-inverse: #0a0e0d;
+
+  // Le vert de marque est trop sombre sur fond noir : les boutons
+  // d'action passent sur la nuance superieure pour rester lisibles.
+  --ct-action:       var(--ct-primary-500);
+  --ct-action-hover: var(--ct-primary-400);
+
+  // La navigation devient un panneau legerement plus clair que la page,
+  // au lieu de se confondre avec elle.
+  --ct-nav-bg:          #121a18;
+  --ct-nav-text:        #93a49f;
+  --ct-nav-text-active: #ffffff;
+  --ct-nav-hover:       rgba(255, 255, 255, .05);
+  --ct-nav-active:      rgba(45, 140, 92, .22);
+
+  --ct-verre-fond:    rgba(22, 30, 28, .68);
+  --ct-verre-bordure: rgba(255, 255, 255, .09);
+  --ct-verre-reflet:  rgba(255, 255, 255, .12);
+
+  // Les teintes claires servent de fonds doux : on les rabat sur des
+  // versions sombres pour conserver le contraste.
+  --ct-primary-soft: rgba(27, 104, 61, .28);
+  --ct-accent-soft:  rgba(55, 168, 224, .16);
+
+  --ct-success-soft: rgba(0, 150, 65, .16);
+  --ct-warning-soft: rgba(183, 121, 31, .18);
+  --ct-danger-soft:  rgba(197, 52, 52, .18);
+  --ct-info-soft:    rgba(32, 136, 192, .18);
+
+  --ct-success: #34c26d;
+  --ct-warning: #e0a33c;
+  --ct-danger:  #e56767;
+  --ct-info:    #52b4e6;
+
+  --ct-shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+  --ct-shadow-sm: 0 1px 3px rgba(0, 0, 0, .45);
+  --ct-shadow:    0 4px 12px rgba(0, 0, 0, .5);
+  --ct-shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
+  --ct-shadow-xl: 0 24px 56px rgba(0, 0, 0, .6);
+}
+
+:root[data-theme="dark"] { @include ct-dark-tokens; }
+
+// Preference systeme, uniquement si l'utilisateur n'a pas choisi.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include ct-dark-tokens; }
+}

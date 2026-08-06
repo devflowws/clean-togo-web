@@ -1,0 +1,36 @@
+<div class="ct-conf" *ngIf="demande$ | async as d"
+     [attr.data-ton]="d.ton || 'primaire'"
+     role="alertdialog" aria-modal="true" aria-labelledby="conf-titre">
+
+  <button class="ct-conf__voile" type="button" tabindex="-1"
+          aria-label="Annuler" (click)="annuler()"></button>
+
+  <div class="ct-conf__boite">
+
+    <!-- Icone cerclee d'anneaux qui pulsent, comme sur l'ecran de connexion -->
+    <div class="ct-conf__marque">
+      <span class="ct-conf__anneau ct-conf__anneau--externe"></span>
+      <span class="ct-conf__anneau ct-conf__anneau--interne"></span>
+      <span class="ct-conf__disque">
+        <app-icon [name]="d.icone || 'reclamations'" [size]="24"></app-icon>
+      </span>
+    </div>
+
+    <h2 class="ct-conf__titre" id="conf-titre">{{ d.titre }}</h2>
+
+    <p class="ct-conf__cible" *ngIf="d.cible">{{ d.cible }}</p>
+
+    <p class="ct-conf__message">{{ d.message }}</p>
+
+    <p class="ct-conf__detail" *ngIf="d.detail">{{ d.detail }}</p>
+
+    <div class="ct-conf__actions">
+      <button class="btn btn-outline-secondary" type="button" (click)="annuler()">
+        {{ d.libelleAnnuler || 'Annuler' }}
+      </button>
+      <button class="btn ct-conf__valider" type="button" (click)="valider()" cdkFocusInitial>
+        {{ d.libelleValider || 'Confirmer' }}
+      </button>
+    </div>
+  </div>
+</div>

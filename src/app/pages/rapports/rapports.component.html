@@ -1,0 +1,179 @@
+<div class="ct-page-head ct-sans-impression">
+  <div>
+    <h1 class="ct-page-head__title">Rapport d'activite</h1>
+    <p class="ct-page-head__subtitle">Bilan de la collecte sur la periode choisie</p>
+  </div>
+
+  <button class="btn btn-success" (click)="imprimer()" [disabled]="chargement">
+    Imprimer le rapport
+  </button>
+</div>
+
+<!-- Selecteur de periode -->
+<div class="ct-toolbar ct-sans-impression" *ngIf="!chargement">
+  <div class="ct-filters" role="group" aria-label="Periode du rapport">
+    <button type="button" class="ct-filter" *ngFor="let p of periodes"
+            [class.is-active]="periode === p.cle"
+            (click)="changerPeriode(p.cle)">
+      {{ p.libelle }}
+    </button>
+  </div>
+</div>
+
+<div class="ct-card ct-sans-impression" *ngIf="chargement">
+  <span class="ct-skeleton ct-skeleton--card"></span>
+</div>
+
+<!-- ── La feuille ────────────────────────────────────────────────── -->
+<article class="ct-feuille ct-impression" *ngIf="!chargement">
+
+  <header class="ct-feuille__tete">
+    <div class="ct-feuille__marque">
+      <img src="assets/Logo_CleanTogo.png" alt="CleanTogo" />
+      <p class="ct-feuille__baseline">Une planete propre, un avenir durable</p>
+    </div>
+
+    <div class="ct-feuille__meta">
+      <span class="ct-feuille__type">Rapport {{ libellePeriode }}</span>
+      <span class="ct-feuille__num">
+        {{ debut | date:'dd/MM/yyyy' }} au {{ fin | date:'dd/MM/yyyy' }}
+      </span>
+    </div>
+  </header>
+
+  <!-- Synthese -->
+  <section class="ct-feuille__section">
+    <h2 class="ct-feuille__titre-secteur">Synthese de la periode</h2>
+
+    <div class="ct-rapport-chiffres">
+      <div class="ct-rapport-chiffre">
+        <span class="ct-rapport-nombre">{{ tourneesPeriode.length }}</span>
+        <span class="ct-rapport-legende">tournees planifiees</span>
+      </div>
+      <div class="ct-rapport-chiffre">
+        <span class="ct-rapport-nombre">{{ tourneesTerminees }}</span>
+        <span class="ct-rapport-legende">tournees realisees</span>
+      </div>
+      <div class="ct-rapport-chiffre">
+        <span class="ct-rapport-nombre">{{ recettes | number:'1.0-0' }}</span>
+        <span class="ct-rapport-legende">FCFA encaisses</span>
+      </div>
+      <div class="ct-rapport-chiffre">
+        <span class="ct-rapport-nombre">{{ reclamationsPeriode.length }}</span>
+        <span class="ct-rapport-legende">reclamations recues</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Jauges, retirees a l'impression au profit du tableau -->
+  <section class="ct-card ct-jauges-rapport ct-sans-impression">
+    <app-jauge [valeur]="tauxRealisation" libelle="Taux de realisation"
+               legende="tournees cloturees" ton="succes"></app-jauge>
+    <app-jauge [valeur]="tauxResolution" libelle="Reclamations traitees"
+               legende="dossiers resolus" ton="accent"></app-jauge>
+    <app-jauge [valeur]="parQuartier.length" [max]="12" unite=""
+               libelle="Quartiers desservis" legende="secteurs couverts"
+               ton="primaire"></app-jauge>
+  </section>
+
+  <!-- Indicateurs detailles -->
+  <section class="ct-feuille__section">
+    <h2 class="ct-feuille__titre-secteur">Indicateurs</h2>
+
+    <table class="ct-feuille__table">
+      <tbody>
+        <tr>
+          <th scope="row">Taux de realisation des tournees</th>
+          <td class="ct-col-valeur">{{ tauxRealisation }} %</td>
+        </tr>
+        <tr>
+          <th scope="row">Taux de traitement des reclamations</th>
+          <td class="ct-col-valeur">{{ tauxResolution }} %</td>
+        </tr>
+        <tr>
+          <th scope="row">Foyers desservis</th>
+          <td class="ct-col-valeur">{{ foyers.length }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Personnes couvertes</th>
+          <td class="ct-col-valeur">{{ personnesCouvertes }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Recette moyenne par foyer</th>
+          <td class="ct-col-valeur">{{ recetteMoyenne | number:'1.0-0' }} FCFA</td>
+        </tr>
+        <tr>
+          <th scope="row">Clients abonnes</th>
+          <td class="ct-col-valeur">{{ clients.length }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Chauffeurs en service</th>
+          <td class="ct-col-valeur">{{ chauffeurs.length }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Evolution -->
+  <section class="ct-feuille__section">
+    <h2 class="ct-feuille__titre-secteur">Evolution mensuelle</h2>
+    <div class="ct-rapport-graphe">
+      <canvas #graphePeriode></canvas>
+    </div>
+  </section>
+
+  <!-- Repartition -->
+  <section class="ct-feuille__section" *ngIf="parQuartier.length">
+    <h2 class="ct-feuille__titre-secteur">
+      Repartition par quartier
+      <span class="ct-feuille__compte">{{ parQuartier.length }} quartier(s)</span>
+    </h2>
+
+    <table class="ct-feuille__table">
+      <thead>
+        <tr>
+          <th>Quartier</th>
+          <th class="ct-col-valeur">Tournees</th>
+          <th class="ct-col-valeur">Part</th>
+          <th>Repartition</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let q of parQuartier">
+          <td><strong>{{ q.nom }}</strong></td>
+          <td class="ct-col-valeur">{{ q.total }}</td>
+          <td class="ct-col-valeur">{{ q.part }} %</td>
+          <td>
+            <!-- Barre pleine : lisible aussi en noir et blanc -->
+            <span class="ct-barre">
+              <span class="ct-barre__valeur" [style.width.%]="q.part"></span>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="ct-feuille__section">
+    <h2 class="ct-feuille__titre-secteur">Observations</h2>
+    <div class="ct-feuille__lignes">
+      <span *ngFor="let l of [1,2,3,4]"></span>
+    </div>
+  </section>
+
+  <section class="ct-feuille__signatures">
+    <div>
+      <span class="ct-feuille__etiquette">Etabli par</span>
+      <div class="ct-feuille__cadre-signature"></div>
+    </div>
+    <div>
+      <span class="ct-feuille__etiquette">Visa de la direction</span>
+      <div class="ct-feuille__cadre-signature"></div>
+    </div>
+  </section>
+
+  <footer class="ct-feuille__pied">
+    <span>CleanTogo &middot; Gestion de la collecte des dechets menagers &middot; Lome, Togo</span>
+    <span>Rapport edite le {{ editeLe | date:'dd/MM/yyyy a HH:mm' }}</span>
+  </footer>
+</article>

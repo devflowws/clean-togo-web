@@ -1,0 +1,127 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">Tableau de bord</h1>
+    <p class="ct-page-head__subtitle">Vue d'ensemble de l'activite de collecte</p>
+  </div>
+</div>
+
+<!-- Indicateurs cles -->
+<div class="ct-stats-grid">
+  <app-stats-card
+    title="Clients abonnes"
+    [value]="stats ? stats.totalClients : ''"
+    note="Comptes enregistres"
+    icone="clients"
+    ton="primary"
+    [chargement]="loading"></app-stats-card>
+
+  <app-stats-card
+    title="Taux de collecte"
+    [value]="stats ? stats.tauxCollecte + ' %' : ''"
+    note="Tournees realisees"
+    icone="tournees"
+    ton="success"
+    [chargement]="loading"></app-stats-card>
+
+  <app-stats-card
+    title="Recettes encaissees"
+    [value]="stats ? (stats.montantTotal | number:'1.0-0') + ' FCFA' : ''"
+    note="Cumul des paiements"
+    icone="finances"
+    ton="accent"
+    [chargement]="loading"></app-stats-card>
+
+  <app-stats-card
+    title="Chauffeurs actifs"
+    [value]="stats ? stats.totalChauffeurs : ''"
+    note="Equipes terrain"
+    icone="chauffeurs"
+    ton="warning"
+    [chargement]="loading"></app-stats-card>
+</div>
+
+<!-- Jauges de pilotage -->
+<section class="ct-card ct-jauges" *ngIf="!loading">
+  <app-jauge [valeur]="tauxCollecte" libelle="Taux de collecte"
+             legende="tournees passees" ton="succes"></app-jauge>
+
+  <app-jauge [valeur]="tauxAffectation" libelle="Tournees affectees"
+             legende="un chauffeur assigne" ton="accent"></app-jauge>
+
+  <app-jauge [valeur]="tauxCloture" libelle="Tournees cloturees"
+             legende="collecte terminee" ton="primaire"></app-jauge>
+</section>
+
+<div class="ct-dashboard-grid">
+
+  <!-- Courbe lumineuse des passages -->
+  <section class="ct-card">
+    <div class="ct-card__header">
+      <div>
+        <h2 class="ct-card__title">Passages par jour</h2>
+        <p class="ct-page-head__subtitle">Evolution des collectes planifiees</p>
+      </div>
+    </div>
+
+    <div class="chart-wrap" *ngIf="tours.length">
+      <canvas #zoneChart></canvas>
+    </div>
+
+    <app-table-empty *ngIf="!tours.length && !loading"
+                     message="Aucune tournee planifiee"
+                     detail="Les tournees apparaitront ici des qu'une planification sera enregistree."
+                     icone="tournees"></app-table-empty>
+
+    <div class="ct-skeleton ct-skeleton--card" *ngIf="loading" aria-hidden="true"></div>
+  </section>
+
+  <!-- Anneau de repartition -->
+  <section class="ct-card" *ngIf="tours.length">
+    <div class="ct-card__header">
+      <div>
+        <h2 class="ct-card__title">Repartition par quartier</h2>
+        <p class="ct-page-head__subtitle">Part des passages par secteur</p>
+      </div>
+    </div>
+
+    <div class="chart-wrap chart-wrap--anneau">
+      <canvas #repartitionChart></canvas>
+    </div>
+  </section>
+
+  <!-- Activite recente -->
+  <section class="ct-card">
+    <div class="ct-card__header">
+      <div>
+        <h2 class="ct-card__title">Activite recente</h2>
+        <p class="ct-page-head__subtitle">Derniers paiements et reclamations</p>
+      </div>
+    </div>
+
+    <div class="ct-timeline" *ngIf="actions.length">
+      <article class="ct-timeline-item" *ngFor="let a of actions">
+        <span class="ct-dot" [ngClass]="a.dotClass"></span>
+
+        <div class="ct-timeline-content">
+          <div class="ct-timeline-head">
+            <span class="ct-timeline-title">{{ a.title }}</span>
+            <span class="ct-timeline-time" *ngIf="a.time">{{ a.time }}</span>
+          </div>
+          <p class="ct-timeline-desc">{{ a.desc }}</p>
+          <span class="ct-badge" [ngClass]="a.badgeClass">{{ a.type }}</span>
+        </div>
+      </article>
+    </div>
+
+    <app-table-empty *ngIf="!actions.length && !loading"
+                     message="Aucune activite"
+                     detail="Les paiements et reclamations recents s'afficheront ici."
+                     icone="commentaires"></app-table-empty>
+
+    <div *ngIf="loading" aria-hidden="true">
+      <span class="ct-skeleton ct-skeleton--row"></span>
+      <span class="ct-skeleton ct-skeleton--row"></span>
+      <span class="ct-skeleton ct-skeleton--row"></span>
+    </div>
+  </section>
+</div>

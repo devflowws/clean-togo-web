@@ -1,0 +1,61 @@
+# =====================================================================
+#  CleanTogo — Dashboard admin (Angular)
+#
+#  Un .gitignore par projet, en plus de celui de la racine : chaque
+#  application reste autonome si elle est extraite du dépôt un jour.
+# =====================================================================
+
+# ── Dépendances ──────────────────────────────────────────────────────
+/node_modules/
+/.pnp
+.pnp.js
+
+# ── Sorties de compilation ───────────────────────────────────────────
+/dist/
+/tmp/
+/out-tsc/
+/bazel-out/
+
+# ── Cache du compilateur Angular ─────────────────────────────────────
+/.angular/cache/
+.angular/
+
+# ── Tests ────────────────────────────────────────────────────────────
+/coverage/
+/.nyc_output/
+/libpeerconnection.log
+testem.log
+
+# ── Journaux ─────────────────────────────────────────────────────────
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.log
+
+# ── Variables d'environnement ────────────────────────────────────────
+# Les URL d'API et clés éventuelles ne doivent jamais être versionnées.
+.env
+.env.*
+!.env.example
+/src/environments/environment.local.ts
+
+# ── IDE ──────────────────────────────────────────────────────────────
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# ── Système ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

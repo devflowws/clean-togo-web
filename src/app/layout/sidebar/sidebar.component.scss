@@ -1,0 +1,209 @@
+:host {
+  display: block;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.ct-nav {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--ct-nav-bg);
+  color: var(--ct-nav-text);
+  border-right: 1px solid rgba(255, 255, 255, .06);
+}
+
+// ── Marque ───────────────────────────────────────────────────────────
+.ct-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-3);
+  padding: var(--ct-space-5) var(--ct-space-4);
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  text-decoration: none;
+
+  &:hover .ct-logo-anime__disque { transform: scale(1.07); }
+}
+
+// ── Disque et anneaux, repris de l'ecran de connexion ────────────────
+.ct-logo-anime {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+}
+
+.ct-logo-anime__disque {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .5),
+    0 0 24px rgba(120, 220, 170, .3),
+    0 6px 18px rgba(0, 0, 0, .3);
+  transition: transform 420ms var(--ct-ease-rebond);
+
+  img { width: 76%; height: auto; }
+}
+
+.ct-logo-anime__anneau {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .28);
+  animation: ct-nav-respire 3.6s var(--ct-ease) infinite;
+}
+
+.ct-logo-anime__anneau--interne { width: 56px; height: 56px; }
+
+.ct-logo-anime__anneau--externe {
+  width: 68px;
+  height: 68px;
+  border-color: rgba(255, 255, 255, .15);
+  animation-delay: .5s;
+}
+
+@keyframes ct-nav-respire {
+  0%   { transform: scale(1);    opacity: .75; }
+  60%  { transform: scale(1.09); opacity: .12; }
+  100% { transform: scale(1);    opacity: .75; }
+}
+
+// Mode reduit : le disque seul, centre.
+.ct-logo-anime--compact {
+  width: 48px;
+  height: 48px;
+
+  .ct-logo-anime__disque { width: 34px; height: 34px; }
+  .ct-logo-anime__anneau--interne { width: 41px; height: 41px; }
+  .ct-logo-anime__anneau--externe { width: 48px; height: 48px; }
+}
+
+// ── Nom, compose aux couleurs de la marque ───────────────────────────
+.ct-nav__mot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 2px;
+  font-size: var(--ct-text-lg);
+  font-weight: var(--ct-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.ct-nav__mot-clean { color: #fff; }
+.ct-nav__mot-togo  { color: var(--ct-accent-400); }
+
+.ct-nav__mot-sous {
+  flex: 0 0 100%;
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-normal);
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, .45);
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-logo-anime__anneau { animation: none; }
+}
+
+// ── Corps defilant ───────────────────────────────────────────────────
+.ct-nav__scroll {
+  overflow-y: auto;
+  padding: var(--ct-space-4) var(--ct-space-3);
+}
+
+.ct-nav__group + .ct-nav__group { margin-top: var(--ct-space-5); }
+
+.ct-nav__group-title {
+  font-size: 0.6875rem;
+  font-weight: var(--ct-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--ct-tracking-wide);
+  color: rgba(255, 255, 255, .38);
+  padding: 0 var(--ct-space-3);
+  margin-bottom: var(--ct-space-2);
+}
+
+.ct-nav__group-rule {
+  height: 1px;
+  background: rgba(255, 255, 255, .08);
+  margin: 0 var(--ct-space-2) var(--ct-space-3);
+}
+
+// ── Liens ────────────────────────────────────────────────────────────
+.ct-nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-3);
+  padding: 0.55rem var(--ct-space-3);
+  margin-bottom: 2px;
+  border-radius: var(--ct-radius);
+  color: var(--ct-nav-text);
+  font-size: var(--ct-text-base);
+  font-weight: var(--ct-weight-medium);
+  text-decoration: none;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease),
+              color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover {
+    background: var(--ct-nav-hover);
+    color: var(--ct-nav-text-active);
+  }
+
+  &.is-active {
+    background: var(--ct-nav-active);
+    color: var(--ct-nav-text-active);
+
+    // Repere vertical : signale la page courante autrement que par la
+    // seule nuance de fond, y compris pour les daltoniens.
+    &::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--ct-space-3) * -1);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      border-radius: 0 3px 3px 0;
+      background: var(--ct-accent-500);
+    }
+  }
+}
+
+.ct-nav__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Pied ─────────────────────────────────────────────────────────────
+.ct-nav__footer {
+  padding: var(--ct-space-3);
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+
+// ── Mode reduit ──────────────────────────────────────────────────────
+.ct-nav--reduite {
+  .ct-nav__scroll,
+  .ct-nav__footer {
+    padding-left: var(--ct-space-2);
+    padding-right: var(--ct-space-2);
+  }
+
+  .ct-nav__link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+
+    &.is-active::before { left: calc(var(--ct-space-2) * -1); }
+  }
+}

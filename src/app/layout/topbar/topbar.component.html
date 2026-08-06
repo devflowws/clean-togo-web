@@ -1,0 +1,68 @@
+<header class="ct-topbar">
+
+  <button class="ct-icon-btn" type="button"
+          (click)="basculerNavigation.emit()"
+          [attr.aria-label]="reduite ? 'Deployer la navigation' : 'Reduire la navigation'">
+    <app-icon name="menu" [size]="19"></app-icon>
+  </button>
+
+  <div class="ct-search">
+    <app-icon name="recherche" [size]="16" class="ct-search__icon"></app-icon>
+    <input type="search" class="ct-search__input"
+           placeholder="Rechercher un client, un chauffeur, une tournee..."
+           aria-label="Recherche globale" />
+  </div>
+
+  <div class="ct-topbar__actions">
+
+    <button class="ct-icon-btn" type="button"
+            (click)="basculerTheme()"
+            [attr.aria-label]="theme === 'dark' ? 'Passer en theme clair' : 'Passer en theme sombre'">
+      <app-icon [name]="theme === 'dark' ? 'clair' : 'sombre'" [size]="18"></app-icon>
+    </button>
+
+    <button class="ct-icon-btn" type="button" aria-label="Notifications">
+      <app-icon name="cloche" [size]="18"></app-icon>
+    </button>
+
+    <div class="ct-topbar__sep" aria-hidden="true"></div>
+
+    <div class="ct-user">
+      <!-- Zone de fermeture placee DANS le meme contexte d'empilement que le
+           menu : posee au niveau superieur, elle recouvrait le menu et
+           interceptait le clic sur « Deconnexion ». -->
+      <button class="ct-menu-catch" type="button" tabindex="-1" aria-label="Fermer le menu"
+              *ngIf="menuOuvert"
+              (click)="menuOuvert = false"
+              (keydown.escape)="menuOuvert = false"></button>
+
+      <button class="ct-user__trigger" type="button"
+              (click)="menuOuvert = !menuOuvert"
+              [attr.aria-expanded]="menuOuvert"
+              aria-haspopup="menu">
+        <span class="ct-user__avatar">{{ initiales }}</span>
+        <span class="ct-user__meta" *ngIf="auth.currentUser() as u">
+          <span class="ct-user__name">{{ u.fullName }}</span>
+          <span class="ct-user__role">{{ u.role || 'Administrateur' }}</span>
+        </span>
+      </button>
+
+      <div class="ct-menu" *ngIf="menuOuvert" role="menu">
+        <div class="ct-menu__head" *ngIf="auth.currentUser() as u">
+          <div class="ct-menu__name">{{ u.fullName }}</div>
+          <div class="ct-menu__mail">{{ u.email }}</div>
+        </div>
+
+        <a class="ct-menu__item" routerLink="/admin/profile" role="menuitem" (click)="menuOuvert = false">
+          <app-icon name="profil" [size]="16"></app-icon>
+          <span>Mon profil</span>
+        </a>
+
+        <button class="ct-menu__item ct-menu__item--danger" type="button" role="menuitem" (click)="logout()">
+          <app-icon name="deconnexion" [size]="16"></app-icon>
+          <span>Deconnexion</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

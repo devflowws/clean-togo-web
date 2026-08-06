@@ -1,0 +1,150 @@
+// =====================================================================
+//  CleanTogo Admin — feuille de styles globale
+//
+//  Ordre d'import volontaire :
+//    1. tokens     — les variables, aucune regle appliquee
+//    2. base       — reinitialisation et typographie
+//    3. components — surcouche Bootstrap et composants maison
+//
+//  Bootstrap est charge avant ce fichier (voir angular.json), ce qui
+//  permet aux regles ci-dessous de primer sans recourir a !important.
+// =====================================================================
+
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/components';
+@use 'styles/impression';
+
+// ── Structure de l'application ───────────────────────────────────────
+.ct-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--ct-sidebar-width) 1fr;
+  transition: grid-template-columns var(--ct-duration-slow) var(--ct-ease);
+}
+
+.ct-shell--collapsed { grid-template-columns: var(--ct-sidebar-width-collapsed) 1fr; }
+
+// ── Mode tiroir, sous 1024 px ────────────────────────────────────────
+// La navigation quitte le flux et se superpose : sur un telephone, lui
+// reserver une colonne ne laissait plus la place au contenu.
+.ct-shell--tiroir {
+  grid-template-columns: 1fr;
+
+  app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1060;
+    width: min(var(--ct-sidebar-width), 82vw);
+    transform: translateX(-100%);
+    transition: transform var(--ct-duration-slow) var(--ct-ease-sortie);
+    box-shadow: none;
+  }
+}
+
+.ct-shell--tiroir-ouvert app-sidebar {
+  transform: translateX(0);
+  box-shadow: var(--ct-shadow-xl);
+}
+
+.ct-shell__voile {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  border: 0;
+  padding: 0;
+  cursor: default;
+  background: rgba(6, 14, 12, .5);
+  backdrop-filter: blur(3px);
+  animation: ct-fade-in var(--ct-duration) var(--ct-ease);
+}
+
+.ct-content {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--ct-topbar-height) 1fr;
+  min-width: 0;   // autorise les enfants a retrecir plutot qu'a deborder
+  isolation: isolate;
+
+  // Halos de marque tres diffus derriere le contenu. Sans cette matiere,
+  // le flou d'arriere-plan des surfaces en verre n'a rien a refracter et
+  // celles-ci rendent comme de simples aplats.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(48% 42% at 12% 4%, color-mix(in srgb, var(--ct-primary-500) 14%, transparent) 0%, transparent 70%),
+      radial-gradient(42% 38% at 92% 18%, color-mix(in srgb, var(--ct-accent-500) 11%, transparent) 0%, transparent 70%),
+      radial-gradient(55% 45% at 70% 96%, color-mix(in srgb, var(--ct-primary-400) 9%, transparent) 0%, transparent 70%);
+  }
+}
+
+.ct-page {
+  padding: var(--ct-space-6);
+  max-width: 1600px;
+  width: 100%;
+  // Sans cette contrainte, un enfant large (tableau, grille de semaine)
+  // etire la colonne de contenu et fait deborder toute la page.
+  min-width: 0;
+  overflow-x: hidden;
+  animation: ct-page-in 420ms var(--ct-ease-sortie);
+}
+
+// Meme raison : chaque bloc de page doit pouvoir retrecir.
+.ct-page > * { min-width: 0; }
+
+@keyframes ct-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Cascade d'apparition des blocs d'une page ────────────────────────
+// Chaque section fille du contenu entre avec un leger decalage, ce qui
+// donne le sentiment que la page se compose plutot qu'elle ne surgit.
+.ct-page > * {
+  animation: ct-bloc-in 520ms var(--ct-ease-rebond) backwards;
+}
+
+.ct-page > *:nth-child(1) { animation-delay: 40ms; }
+.ct-page > *:nth-child(2) { animation-delay: 110ms; }
+.ct-page > *:nth-child(3) { animation-delay: 180ms; }
+.ct-page > *:nth-child(4) { animation-delay: 250ms; }
+.ct-page > *:nth-child(n+5) { animation-delay: 310ms; }
+
+@keyframes ct-bloc-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-page,
+  .ct-page > * { animation: none; }
+}
+
+// ── Anciennes classes conservees le temps de la migration des ecrans ──
+.badge-soft-success { background: var(--ct-success-soft); color: var(--ct-success); }
+.badge-soft-danger  { background: var(--ct-danger-soft);  color: var(--ct-danger); }
+
+// ── Adaptation aux petits ecrans ─────────────────────────────────────
+@media (max-width: 1024px) {
+  .ct-page { padding: var(--ct-space-4); }
+}
+
+@media (max-width: 600px) {
+  .ct-page { padding: var(--ct-space-3); }
+
+  // Les cartes occupent toute la largeur utile et respirent moins.
+  .ct-card { padding: var(--ct-space-4); border-radius: var(--ct-radius); }
+
+  .ct-page-head {
+    margin-bottom: var(--ct-space-4);
+
+    // Le bouton d'action principal passe sous le titre et s'etale.
+    > .btn { width: 100%; justify-content: center; }
+  }
+
+  .ct-page-head__title { font-size: var(--ct-text-xl); }
+}

@@ -1,0 +1,171 @@
+.ct-foyers-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ct-space-4);
+  margin-bottom: var(--ct-space-4);
+}
+
+.ct-foyers-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: var(--ct-space-4);
+  align-items: start;
+}
+
+@media (max-width: 1200px) {
+  .ct-foyers-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ct-foyers-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 820px) {
+  .ct-foyers-stats { grid-template-columns: 1fr; }
+
+  // La carte se raccourcit : empilee sous la liste, une hauteur de 560 px
+  // repoussait tout le contenu hors de l'ecran.
+  .ct-carte { height: 380px; }
+
+  .ct-foyers-liste { max-height: none; }
+
+  // La modale reprend le comportement general des feuilles du bas ; la
+  // laisser a droite la placait hors du pouce.
+  .ct-modal-backdrop--lateral {
+    justify-items: stretch;
+    padding-right: 0;
+    background: rgba(6, 14, 12, .5);
+    backdrop-filter: blur(10px);
+    pointer-events: auto;
+  }
+}
+
+// ── Carte ────────────────────────────────────────────────────────────
+.ct-carte-carte { padding: var(--ct-space-3); }
+
+.ct-carte {
+  height: 560px;
+  width: 100%;
+  border-radius: var(--ct-radius);
+  overflow: hidden;
+  // Le fond de carte reste clair : on l'attenue legerement en theme
+  // sombre pour qu'il n'eblouisse pas.
+  z-index: 0;
+}
+
+:root[data-theme="dark"] .ct-carte {
+  filter: brightness(0.82) contrast(1.05);
+}
+
+.ct-carte-aide {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+  margin: var(--ct-space-3) 0 0;
+  padding: var(--ct-space-2) var(--ct-space-3);
+  border-radius: var(--ct-radius-sm);
+  background: var(--ct-accent-soft);
+  color: var(--ct-accent-700);
+  font-size: var(--ct-text-sm);
+}
+
+:root[data-theme="dark"] .ct-carte-aide { color: var(--ct-accent-200); }
+
+// ── Liste laterale ───────────────────────────────────────────────────
+.ct-foyers-liste { max-height: 640px; display: flex; flex-direction: column; }
+
+.ct-foyer-items {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ct-space-2);
+  margin: 0 calc(var(--ct-space-2) * -1);
+  padding: 0 var(--ct-space-2);
+}
+
+.ct-foyer-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ct-space-2);
+  padding: var(--ct-space-3);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius);
+  background: var(--ct-surface);
+  transition: border-color var(--ct-duration-fast) var(--ct-ease),
+              background-color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover { border-color: var(--ct-border-strong); }
+
+  &.is-selected {
+    border-color: var(--ct-accent-400);
+    background: var(--ct-accent-soft);
+  }
+}
+
+.ct-foyer-item__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ct-space-1);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ct-foyer-item__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ct-space-2);
+}
+
+.ct-foyer-item__adresse {
+  font-weight: var(--ct-weight-semibold);
+  color: var(--ct-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-foyer-item__repere {
+  font-size: var(--ct-text-sm);
+  color: var(--ct-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-foyer-item__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ct-space-2);
+  font-size: var(--ct-text-xs);
+  margin-top: 2px;
+}
+
+// Code de localisation : en chasse fixe, il se lit et se dicte sans erreur.
+.ct-code {
+  flex: 0 0 auto;
+  font-family: var(--ct-font-mono);
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-semibold);
+  padding: 0.15em 0.45em;
+  border-radius: var(--ct-radius-sm);
+  background: var(--ct-primary-soft);
+  color: var(--ct-primary-700);
+  letter-spacing: .02em;
+}
+
+:root[data-theme="dark"] .ct-code { color: var(--ct-primary-200); }
+
+// La modale se decale a gauche pour laisser la carte cliquable.
+.ct-modal-backdrop--lateral {
+  justify-items: end;
+  padding-right: var(--ct-space-6);
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+
+  .ct-modal { pointer-events: auto; }
+}

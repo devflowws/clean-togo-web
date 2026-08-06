@@ -1,0 +1,330 @@
+// =====================================================================
+//  Impression
+//
+//  Une feuille imprimee n'a ni survol, ni theme sombre, ni navigation.
+//  Ces regles retirent tout ce qui ne sert qu'a l'ecran et garantissent
+//  un rendu lisible en noir sur blanc, y compris chez un imprimeur qui
+//  ignore les couleurs de fond.
+// =====================================================================
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
+  :root {
+    // L'impression se fait toujours sur fond clair, meme si l'utilisateur
+    // travaille en theme sombre.
+    --ct-bg: #ffffff;
+    --ct-surface: #ffffff;
+    --ct-surface-raised: #ffffff;
+    --ct-surface-sunken: #f4f6f5;
+    --ct-border: #c9d2cf;
+    --ct-border-strong: #9fada9;
+    --ct-text: #101615;
+    --ct-text-muted: #46534f;
+    --ct-text-subtle: #6b7975;
+  }
+
+  html, body {
+    background: #fff !important;
+    color: #101615 !important;
+  }
+
+  // Elements d'interface sans objet sur papier.
+  app-sidebar,
+  app-topbar,
+  app-toast-host,
+  app-confirmation,
+  .ct-page-head__actions,
+  .ct-sans-impression {
+    display: none !important;
+  }
+
+  .ct-shell {
+    display: block !important;
+  }
+
+  .ct-content::before { display: none !important; }
+
+  .ct-page {
+    padding: 0 !important;
+    max-width: none !important;
+    animation: none !important;
+  }
+
+  .ct-page > * { animation: none !important; }
+
+  // Le verre depoli n'a aucun sens sur papier et consomme de l'encre.
+  .ct-card,
+  .ct-glass {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid #c9d2cf !important;
+    break-inside: avoid;
+  }
+
+  .ct-card::after { display: none !important; }
+
+  // Force le rendu des aplats de couleur, que les navigateurs
+  // suppriment par defaut a l'impression.
+  .ct-impression,
+  .ct-impression * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a { text-decoration: none !important; color: inherit !important; }
+
+  table { break-inside: auto; }
+  tr    { break-inside: avoid; break-after: auto; }
+  thead { display: table-header-group; }
+
+  .ct-saut-page { break-before: page; }
+}
+
+// ── Vue destinee a l'impression, visible aussi a l'ecran ─────────────
+.ct-feuille {
+  background: #fff;
+  color: #101615;
+  max-width: 210mm;
+  margin-inline: auto;
+  padding: var(--ct-space-8);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-lg);
+  box-shadow: var(--ct-shadow);
+}
+
+@media print {
+  .ct-feuille {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+// =====================================================================
+//  Mise en page des documents (fiche de tournee, rapport d'activite)
+// =====================================================================
+
+// ── En-tete de la feuille ────────────────────────────────────────────
+.ct-feuille__tete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ct-space-6);
+  padding-bottom: var(--ct-space-4);
+  // Filet aux deux couleurs de marque : signe le document sans
+  // consommer d'aplat a l'impression.
+  border-bottom: 3px solid var(--ct-primary-600);
+  margin-bottom: var(--ct-space-5);
+}
+
+.ct-feuille__marque {
+  img { width: 168px; height: auto; display: block; }
+}
+
+.ct-feuille__baseline {
+  margin: var(--ct-space-2) 0 0;
+  font-size: var(--ct-text-xs);
+  font-style: italic;
+  color: var(--ct-text-muted);
+}
+
+.ct-feuille__meta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ct-feuille__type {
+  font-size: var(--ct-text-lg);
+  font-weight: var(--ct-weight-bold);
+  letter-spacing: -0.02em;
+  color: var(--ct-primary-700);
+}
+
+.ct-feuille__num {
+  font-family: var(--ct-font-mono);
+  font-size: var(--ct-text-sm);
+  color: var(--ct-text-muted);
+}
+
+// ── Bandeau d'identification ─────────────────────────────────────────
+.ct-feuille__bandeau {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ct-space-4);
+  padding: var(--ct-space-4);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius);
+  background: var(--ct-surface-sunken);
+  margin-bottom: var(--ct-space-5);
+
+  > div { display: flex; flex-direction: column; gap: 3px; }
+}
+
+.ct-feuille__etiquette {
+  font-size: var(--ct-text-xs);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ct-text-subtle);
+}
+
+.ct-feuille__valeur {
+  font-size: var(--ct-text-base);
+  font-weight: var(--ct-weight-semibold);
+  color: var(--ct-text);
+}
+
+// ── Chiffres cles ────────────────────────────────────────────────────
+.ct-feuille__chiffres {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ct-space-3);
+  margin-bottom: var(--ct-space-6);
+}
+
+.ct-feuille__chiffre {
+  text-align: center;
+  padding: var(--ct-space-3);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius);
+}
+
+.ct-feuille__nombre {
+  display: block;
+  font-size: var(--ct-text-2xl);
+  font-weight: var(--ct-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ct-primary-700);
+}
+
+.ct-feuille__legende {
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-muted);
+}
+
+// ── Sections ─────────────────────────────────────────────────────────
+.ct-feuille__section { margin-bottom: var(--ct-space-6); }
+
+.ct-feuille__titre-secteur {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ct-space-3);
+  font-size: var(--ct-text-md);
+  font-weight: var(--ct-weight-semibold);
+  padding-bottom: var(--ct-space-2);
+  margin: 0 0 var(--ct-space-3);
+  border-bottom: 1px solid var(--ct-border);
+}
+
+.ct-feuille__compte {
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-normal);
+  color: var(--ct-text-muted);
+}
+
+// ── Tableau des foyers ───────────────────────────────────────────────
+.ct-feuille__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ct-text-sm);
+
+  th {
+    text-align: left;
+    padding: var(--ct-space-2) var(--ct-space-3);
+    background: var(--ct-surface-sunken);
+    border: 1px solid var(--ct-border);
+    font-size: var(--ct-text-xs);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--ct-text-muted);
+  }
+
+  td {
+    padding: var(--ct-space-3);
+    border: 1px solid var(--ct-border);
+    vertical-align: top;
+  }
+
+  code {
+    font-family: var(--ct-font-mono);
+    font-weight: var(--ct-weight-semibold);
+  }
+}
+
+.ct-col-num  { width: 34px; text-align: center; color: var(--ct-text-muted); }
+.ct-col-code { width: 92px; }
+.ct-col-pers { width: 52px; text-align: center; }
+.ct-col-fait { width: 54px; text-align: center; }
+
+.ct-feuille__repere {
+  color: var(--ct-text-muted);
+  font-size: var(--ct-text-xs);
+}
+
+// Case a cocher au stylo pendant la collecte.
+.ct-case {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--ct-border-strong);
+  border-radius: 3px;
+}
+
+// ── Observations ─────────────────────────────────────────────────────
+.ct-feuille__lignes {
+  display: grid;
+  gap: var(--ct-space-5);
+  padding-top: var(--ct-space-2);
+
+  span {
+    display: block;
+    border-bottom: 1px solid var(--ct-border);
+  }
+}
+
+// ── Signatures ───────────────────────────────────────────────────────
+.ct-feuille__signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ct-space-8);
+  margin-top: var(--ct-space-8);
+
+  > div { display: flex; flex-direction: column; gap: var(--ct-space-2); }
+}
+
+.ct-feuille__cadre-signature {
+  height: 64px;
+  border: 1px dashed var(--ct-border-strong);
+  border-radius: var(--ct-radius-sm);
+}
+
+// ── Pied ─────────────────────────────────────────────────────────────
+.ct-feuille__pied {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ct-space-4);
+  flex-wrap: wrap;
+  margin-top: var(--ct-space-8);
+  padding-top: var(--ct-space-3);
+  border-top: 1px solid var(--ct-border);
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-subtle);
+}
+
+// ── Ecrans etroits ───────────────────────────────────────────────────
+@media (max-width: 760px) {
+  .ct-feuille__bandeau,
+  .ct-feuille__chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-feuille__signatures { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,249 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.ct-topbar {
+  height: var(--ct-topbar-height);
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-3);
+  padding: 0 var(--ct-space-5);
+  background: color-mix(in srgb, var(--ct-surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ct-border);
+}
+
+// ── Bouton icone ─────────────────────────────────────────────────────
+.ct-icon-btn {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--ct-radius);
+  background: transparent;
+  color: var(--ct-text-muted);
+  cursor: pointer;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease),
+              color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover {
+    background: var(--ct-surface-sunken);
+    color: var(--ct-text);
+  }
+}
+
+// ── Recherche globale ────────────────────────────────────────────────
+.ct-search {
+  position: relative;
+  flex: 1 1 auto;
+  max-width: 480px;
+}
+
+.ct-search__icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ct-text-subtle);
+  pointer-events: none;
+}
+
+.ct-search__input {
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--ct-space-3) 0 34px;
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius);
+  background: var(--ct-surface-sunken);
+  color: var(--ct-text);
+  font-size: var(--ct-text-sm);
+  transition: border-color var(--ct-duration-fast) var(--ct-ease),
+              box-shadow var(--ct-duration-fast) var(--ct-ease),
+              background-color var(--ct-duration-fast) var(--ct-ease);
+
+  &::placeholder { color: var(--ct-text-subtle); }
+
+  &:focus {
+    outline: none;
+    background: var(--ct-surface);
+    border-color: var(--ct-accent-400);
+    box-shadow: var(--ct-ring);
+  }
+
+  // Retire la croix native, redondante avec le reste de l'interface.
+  &::-webkit-search-cancel-button { appearance: none; }
+}
+
+// ── Actions ──────────────────────────────────────────────────────────
+.ct-topbar__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+}
+
+.ct-topbar__sep {
+  width: 1px;
+  height: 22px;
+  background: var(--ct-border);
+  margin: 0 var(--ct-space-1);
+}
+
+// ── Utilisateur ──────────────────────────────────────────────────────
+.ct-user { position: relative; }
+
+.ct-user__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+  padding: 4px var(--ct-space-2) 4px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--ct-radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover { background: var(--ct-surface-sunken); }
+}
+
+.ct-user__avatar {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ct-primary-600);
+  color: #fff;
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-semibold);
+  letter-spacing: .02em;
+}
+
+.ct-user__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.ct-user__name {
+  font-size: var(--ct-text-sm);
+  font-weight: var(--ct-weight-medium);
+  color: var(--ct-text);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-user__role {
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-subtle);
+}
+
+// ── Menu deroulant ───────────────────────────────────────────────────
+.ct-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  min-width: 232px;
+  padding: var(--ct-space-2);
+  background: var(--ct-surface-raised);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-lg);
+  box-shadow: var(--ct-shadow-lg);
+  animation: ct-menu-in var(--ct-duration) var(--ct-ease);
+}
+
+@keyframes ct-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ct-menu__head {
+  padding: var(--ct-space-2) var(--ct-space-3) var(--ct-space-3);
+  border-bottom: 1px solid var(--ct-border);
+  margin-bottom: var(--ct-space-2);
+}
+
+.ct-menu__name {
+  font-size: var(--ct-text-sm);
+  font-weight: var(--ct-weight-semibold);
+  color: var(--ct-text);
+}
+
+.ct-menu__mail {
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ct-menu__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-3);
+  padding: var(--ct-space-2) var(--ct-space-3);
+  border: 0;
+  border-radius: var(--ct-radius-sm);
+  background: transparent;
+  color: var(--ct-text);
+  font-size: var(--ct-text-sm);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover { background: var(--ct-surface-sunken); color: var(--ct-text); }
+}
+
+.ct-menu__item--danger {
+  color: var(--ct-danger);
+
+  &:hover { background: var(--ct-danger-soft); color: var(--ct-danger); }
+}
+
+// Zone transparente qui capte le clic exterieur.
+.ct-menu-catch {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: default;
+}
+
+// ── Petits ecrans ────────────────────────────────────────────────────
+@media (max-width: 1024px) {
+  .ct-topbar { padding: 0 var(--ct-space-4); }
+}
+
+@media (max-width: 860px) {
+  // Le nom complet de l'utilisateur cede la place aux actions.
+  .ct-user__meta { display: none; }
+}
+
+@media (max-width: 700px) {
+  .ct-topbar { padding: 0 var(--ct-space-3); gap: var(--ct-space-2); }
+
+  // La recherche perd son champ au profit d'un simple bouton : sur un
+  // telephone, elle occupait toute la barre sans etre utilisable.
+  .ct-search { display: none; }
+
+  // Les notifications passent au second plan derriere le theme.
+  .ct-topbar__sep { display: none; }
+}
+
+@media (max-width: 420px) {
+  .ct-topbar__actions .ct-icon-btn:nth-of-type(2) { display: none; }
+}

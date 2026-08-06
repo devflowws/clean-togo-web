@@ -1,0 +1,174 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">
+      Chauffeurs
+      <span class="ct-count" *ngIf="!loading">{{ drivers.length }}</span>
+    </h1>
+    <p class="ct-page-head__subtitle">Equipes terrain affectees aux tournees de collecte</p>
+  </div>
+
+  <button class="btn btn-success" (click)="openAdd()">
+    <app-icon name="plus" [size]="16"></app-icon>
+    Ajouter un chauffeur
+  </button>
+</div>
+
+<section class="ct-card">
+
+  <!-- Chargement -->
+  <div *ngIf="loading" aria-hidden="true">
+    <span class="ct-skeleton ct-skeleton--row" *ngFor="let i of [1,2,3,4]"></span>
+  </div>
+
+  <!-- Tableau -->
+  <div class="ct-table-wrap" *ngIf="!loading && drivers.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Chauffeur</th>
+          <th>Telephone</th>
+          <th>Secteur</th>
+          <th>Permis</th>
+          <th>Statut</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let d of drivers">
+          <td>
+            <div class="ct-identity">
+              <span class="ct-avatar ct-avatar--accent">{{ initiales(d) }}</span>
+              <span class="ct-identity__text">
+                <span class="ct-identity__name">{{ d.prenom }} {{ d.nom }}</span>
+                <span class="ct-identity__sub">{{ d.email }}</span>
+              </span>
+            </div>
+          </td>
+
+          <td class="ct-cell-num">{{ d.phone || '—' }}</td>
+
+          <td>
+            <span class="ct-badge ct-badge--neutral" *ngIf="d.quartier">{{ d.quartier }}</span>
+            <span class="ct-cell-muted" *ngIf="!d.quartier">Non affecte</span>
+          </td>
+
+          <td class="ct-cell-num ct-cell-muted">{{ d.permis || '—' }}</td>
+
+          <td>
+            <span class="ct-badge" [ngClass]="d.statut ? 'ct-badge--success' : 'ct-badge--danger'">
+              {{ d.statut ? 'En service' : 'Suspendu' }}
+            </span>
+          </td>
+
+          <td>
+            <div class="ct-actions">
+              <button class="ct-action" type="button" (click)="openEdit(d)"
+                      title="Modifier" aria-label="Modifier ce chauffeur">
+                <app-icon name="modifier" [size]="16"></app-icon>
+              </button>
+              <button class="ct-action ct-action--danger" type="button" (click)="remove(d)"
+                      title="Supprimer" aria-label="Supprimer ce chauffeur">
+                <app-icon name="supprimer" [size]="16"></app-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Etat vide -->
+  <app-table-empty *ngIf="!loading && !drivers.length"
+                   message="Aucun chauffeur enregistre"
+                   detail="Ajoutez vos chauffeurs pour pouvoir leur affecter des tournees de collecte."
+                   icone="chauffeurs"></app-table-empty>
+</section>
+
+<!-- Modale creation / modification -->
+<div class="ct-modal-backdrop" *ngIf="modalOpen">
+  <div class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="titre-modale-chauffeur">
+
+    <div class="ct-modal__head">
+      <div>
+        <h2 class="ct-modal__title" id="titre-modale-chauffeur">
+          {{ editing ? 'Modifier le chauffeur' : 'Nouveau chauffeur' }}
+        </h2>
+        <p class="ct-modal__subtitle">
+          {{ editing
+             ? 'Mise a jour de la fiche et de l\'affectation'
+             : 'Creation du compte et affectation a un secteur' }}
+        </p>
+      </div>
+      <button class="ct-modal__close" type="button" (click)="close()" aria-label="Fermer">
+        <app-icon name="fermer" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <div class="ct-form-grid">
+      <div>
+        <label class="form-label" for="ch-nom">Nom</label>
+        <input id="ch-nom" class="form-control" [(ngModel)]="form.nom" />
+      </div>
+
+      <div>
+        <label class="form-label" for="ch-prenom">Prenom</label>
+        <input id="ch-prenom" class="form-control" [(ngModel)]="form.prenom" />
+      </div>
+
+      <div>
+        <label class="form-label" for="ch-email">Email</label>
+        <input id="ch-email" class="form-control" type="email" [(ngModel)]="form.email" />
+      </div>
+
+      <div>
+        <label class="form-label" for="ch-tel">Telephone</label>
+        <input id="ch-tel" class="form-control" [(ngModel)]="form.phone" placeholder="+228 ..." />
+      </div>
+
+      <div>
+        <label class="form-label" for="ch-user">Nom d'utilisateur</label>
+        <input id="ch-user" class="form-control" [(ngModel)]="form.username" />
+      </div>
+
+      <div>
+        <label class="form-label" for="ch-permis">Numero de permis</label>
+        <input id="ch-permis" class="form-control" [(ngModel)]="form.permis" placeholder="TG-2024-..." />
+      </div>
+
+      <div>
+        <label class="form-label" for="ch-quartier">Secteur d'affectation</label>
+        <select id="ch-quartier" class="form-select" [(ngModel)]="form.quartier">
+          <option value="">Non affecte</option>
+          <option *ngFor="let q of quartiers" [value]="q">{{ q }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label" for="ch-statut">Statut</label>
+        <select id="ch-statut" class="form-select" [(ngModel)]="form.statut">
+          <option [ngValue]="true">En service</option>
+          <option [ngValue]="false">Suspendu</option>
+        </select>
+      </div>
+
+      <!-- Le mot de passe n'est demande qu'a la creation du compte -->
+      <div class="ct-form-grid__full" *ngIf="!editing">
+        <label class="form-label" for="ch-mdp">Mot de passe initial</label>
+        <input id="ch-mdp" class="form-control" type="password" [(ngModel)]="form.password"
+               autocomplete="new-password"
+               placeholder="8 caracteres minimum" />
+        <div class="form-text">
+          Le chauffeur utilisera ces identifiants pour se connecter a l'application mobile.
+        </div>
+      </div>
+    </div>
+
+    <div class="ct-modal__foot">
+      <button class="btn btn-outline-secondary" (click)="close()" [disabled]="saving">Annuler</button>
+      <button class="btn btn-success" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>

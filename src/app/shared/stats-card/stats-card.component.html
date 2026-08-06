@@ -1,0 +1,21 @@
+<div class="ct-stat" [attr.data-ton]="ton">
+
+  <div class="ct-stat__top">
+    <span class="ct-stat__icon">
+      <app-icon [name]="icone" [size]="18"></app-icon>
+    </span>
+
+    <span class="ct-stat__trend" *ngIf="variation !== null && !chargement"
+          [class.is-up]="sensVariation === 'hausse'"
+          [class.is-down]="sensVariation === 'baisse'">
+      {{ variationAffichee }}
+    </span>
+  </div>
+
+  <div class="ct-stat__label">{{ title }}</div>
+
+  <div class="ct-stat__value" *ngIf="!chargement">{{ value }}</div>
+  <span class="ct-skeleton ct-stat__value-skeleton" *ngIf="chargement" aria-hidden="true"></span>
+
+  <div class="ct-stat__note" *ngIf="note && !chargement">{{ note }}</div>
+</div>

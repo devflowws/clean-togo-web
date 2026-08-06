@@ -1,0 +1,67 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">
+      Finances
+      <span class="ct-count" *ngIf="!loading">{{ payments.length }}</span>
+    </h1>
+    <p class="ct-page-head__subtitle">Paiements des abonnements de collecte</p>
+  </div>
+</div>
+
+<div class="ct-stats-row">
+  <app-stats-card
+    title="Total encaisse"
+    [value]="(totalPaid() | number:'1.0-0') + ' FCFA'"
+    note="Cumul des paiements enregistres"
+    icone="finances"
+    ton="success"
+    [chargement]="loading"></app-stats-card>
+
+  <app-stats-card
+    title="Transactions"
+    [value]="payments.length"
+    note="Operations enregistrees"
+    icone="dashboard"
+    ton="accent"
+    [chargement]="loading"></app-stats-card>
+</div>
+
+<section class="ct-card">
+
+  <div *ngIf="loading" aria-hidden="true">
+    <span class="ct-skeleton ct-skeleton--row" *ngFor="let i of [1,2,3,4]"></span>
+  </div>
+
+  <div class="ct-table-wrap" *ngIf="!loading && payments.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Montant</th>
+          <th>Mode de paiement</th>
+          <th>Numero</th>
+          <th>Date de versement</th>
+        </tr>
+      </thead>
+
+      <!-- Les noms de champs suivent l'entite Paiement du backend :
+           montant, nomModePaiement, numero, dateVersement. -->
+      <tbody>
+        <tr *ngFor="let p of payments">
+          <td class="fw-semibold">{{ clientName(p.clientId) }}</td>
+          <td class="ct-cell-num fw-semibold">{{ p.montant | number:'1.0-0' }} FCFA</td>
+          <td>
+            <span class="ct-badge ct-badge--neutral">{{ p.nomModePaiement || 'Non precise' }}</span>
+          </td>
+          <td class="ct-cell-num ct-cell-muted">{{ p.numero || '—' }}</td>
+          <td class="ct-cell-num ct-cell-muted">{{ formatDate(p.dateVersement) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-table-empty *ngIf="!loading && !payments.length"
+                   message="Aucun paiement enregistre"
+                   detail="Les reglements d'abonnement effectues depuis l'application mobile apparaitront ici."
+                   icone="finances"></app-table-empty>
+</section>

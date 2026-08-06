@@ -1,0 +1,57 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">
+      Avis clients
+      <span class="ct-count" *ngIf="!loading">{{ list.length }}</span>
+    </h1>
+    <p class="ct-page-head__subtitle">Notes de satisfaction laissees par les foyers abonnes</p>
+  </div>
+
+  <div class="ct-average" *ngIf="!loading && list.length">
+    <span class="ct-average__value">{{ moyenne }}</span>
+    <span class="ct-average__label">note moyenne sur 5</span>
+  </div>
+</div>
+
+<section class="ct-card">
+
+  <div *ngIf="loading" aria-hidden="true">
+    <span class="ct-skeleton ct-skeleton--row" *ngFor="let i of [1,2,3]"></span>
+  </div>
+
+  <div class="ct-table-wrap" *ngIf="!loading && list.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Note</th>
+          <th>Commentaire</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let c of list">
+          <td class="fw-semibold">{{ clientName(c.clientId) }}</td>
+
+          <td>
+            <span class="ct-rating" [attr.aria-label]="c.note + ' sur 5'">
+              <svg *ngFor="let p of positions" viewBox="0 0 20 20" width="14" height="14"
+                   [class.is-filled]="estRempli(c.note, p)" aria-hidden="true">
+                <path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z"/>
+              </svg>
+            </span>
+          </td>
+
+          <td class="ct-cell-muted ct-cell-clamp">{{ c.description || c.objet }}</td>
+          <td class="ct-cell-num ct-cell-muted">{{ formatDate(c.dateCreation) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-table-empty *ngIf="!loading && !list.length"
+                   message="Aucun avis pour le moment"
+                   detail="Les notes de satisfaction laissees par les clients depuis l'application mobile apparaitront ici."
+                   icone="commentaires"></app-table-empty>
+</section>

@@ -1,0 +1,203 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">
+      Foyers geolocalises
+      <span class="ct-count" *ngIf="!chargement">{{ foyersFiltres.length }}</span>
+    </h1>
+    <p class="ct-page-head__subtitle">
+      Points de collecte reperes par coordonnees GPS et code de localisation
+    </p>
+  </div>
+
+  <button class="btn btn-success" (click)="ouvrirCreation()">
+    <app-icon name="plus" [size]="16"></app-icon>
+    Declarer un foyer
+  </button>
+</div>
+
+<!-- Indicateurs -->
+<div class="ct-foyers-stats">
+  <app-stats-card
+    title="Foyers desservis"
+    [value]="foyersFiltres.length"
+    note="Points de collecte enregistres"
+    icone="localisation"
+    ton="primary"
+    [chargement]="chargement"></app-stats-card>
+
+  <app-stats-card
+    title="Personnes couvertes"
+    [value]="totalPersonnes"
+    note="Habitants desservis"
+    icone="clients"
+    ton="accent"
+    [chargement]="chargement"></app-stats-card>
+
+  <app-stats-card
+    title="Sans position GPS"
+    [value]="sansCoordonnees"
+    note="A localiser sur le terrain"
+    icone="reclamations"
+    [ton]="sansCoordonnees > 0 ? 'warning' : 'success'"
+    [chargement]="chargement"></app-stats-card>
+</div>
+
+<!-- Filtres par quartier -->
+<div class="ct-toolbar" *ngIf="secteurs.length">
+  <div class="ct-filters" role="group" aria-label="Filtrer par quartier">
+    <button type="button" class="ct-filter" [class.is-active]="secteurFiltre === null"
+            (click)="filtrer(null)">
+      Tous les quartiers <span class="ct-filter__n">{{ foyers.length }}</span>
+    </button>
+    <button type="button" class="ct-filter" *ngFor="let s of secteurs"
+            [class.is-active]="secteurFiltre === s.id"
+            (click)="filtrer($any(s.id))">
+      {{ s.nom_secteur }}
+    </button>
+  </div>
+</div>
+
+<div class="ct-foyers-grid">
+
+  <!-- Carte -->
+  <section class="ct-card ct-carte-carte">
+    <div #carte class="ct-carte"></div>
+
+    <p class="ct-carte-aide" *ngIf="modalOpen">
+      <app-icon name="localisation" [size]="14"></app-icon>
+      Cliquez sur la carte pour positionner le foyer.
+    </p>
+  </section>
+
+  <!-- Liste laterale -->
+  <section class="ct-card ct-foyers-liste">
+    <div class="ct-card__header">
+      <h2 class="ct-card__title">Liste des foyers</h2>
+    </div>
+
+    <div *ngIf="chargement" aria-hidden="true">
+      <span class="ct-skeleton ct-skeleton--row" *ngFor="let i of [1,2,3,4]"></span>
+    </div>
+
+    <div class="ct-foyer-items" *ngIf="!chargement && foyersFiltres.length">
+      <article class="ct-foyer-item" *ngFor="let f of foyersFiltres"
+               [class.is-selected]="selection?.id === f.id">
+
+        <button class="ct-foyer-item__main" type="button" (click)="centrerSur(f)">
+          <span class="ct-foyer-item__tete">
+            <span class="ct-foyer-item__adresse">{{ f.adresse || 'Sans adresse' }}</span>
+            <code class="ct-code" *ngIf="f.codeCourt">{{ f.codeCourt }}</code>
+          </span>
+
+          <span class="ct-foyer-item__repere" *ngIf="f.repere">{{ f.repere }}</span>
+
+          <span class="ct-foyer-item__meta">
+            <span class="ct-badge ct-badge--neutral" *ngIf="f.secteurNom">{{ f.secteurNom }}</span>
+            <span class="ct-cell-muted" *ngIf="f.clientNom">{{ f.clientNom }}</span>
+            <span class="ct-cell-muted" *ngIf="f.nombrePersonnes">
+              {{ f.nombrePersonnes }} pers.
+            </span>
+          </span>
+        </button>
+
+        <div class="ct-actions">
+          <button class="ct-action" type="button" (click)="ouvrirEdition(f)"
+                  title="Modifier" aria-label="Modifier ce foyer">
+            <app-icon name="modifier" [size]="15"></app-icon>
+          </button>
+          <button class="ct-action ct-action--danger" type="button" (click)="supprimer(f)"
+                  title="Supprimer" aria-label="Supprimer ce foyer">
+            <app-icon name="supprimer" [size]="15"></app-icon>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <app-table-empty *ngIf="!chargement && !foyersFiltres.length"
+                     message="Aucun foyer enregistre"
+                     detail="Declarez un premier point de collecte pour le voir apparaitre sur la carte."
+                     icone="localisation"></app-table-empty>
+  </section>
+</div>
+
+<!-- Modale de declaration -->
+<div class="ct-modal-backdrop ct-modal-backdrop--lateral" *ngIf="modalOpen">
+  <div class="ct-modal ct-modal--etroite" role="dialog" aria-modal="true"
+       aria-labelledby="titre-modale-foyer">
+
+    <div class="ct-modal__head">
+      <div>
+        <h2 class="ct-modal__title" id="titre-modale-foyer">
+          {{ edition ? 'Modifier le foyer' : 'Declarer un foyer' }}
+        </h2>
+        <p class="ct-modal__subtitle">Le code de localisation est calcule automatiquement</p>
+      </div>
+      <button class="ct-modal__close" type="button" (click)="fermer()" aria-label="Fermer">
+        <app-icon name="fermer" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <div class="ct-form-grid">
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="fo-adresse">Adresse ou rue</label>
+        <input id="fo-adresse" class="form-control" [(ngModel)]="form.adresse"
+               placeholder="Rue des Cocotiers" />
+      </div>
+
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="fo-repere">Point de repere</label>
+        <input id="fo-repere" class="form-control" [(ngModel)]="form.repere"
+               placeholder="Derriere la pharmacie du carrefour" />
+        <div class="form-text">
+          Ce que le chauffeur cherche des yeux en arrivant.
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label" for="fo-lat">Latitude</label>
+        <input id="fo-lat" class="form-control" type="number" step="0.000001"
+               [(ngModel)]="form.latitude" placeholder="6.1319" />
+      </div>
+
+      <div>
+        <label class="form-label" for="fo-lng">Longitude</label>
+        <input id="fo-lng" class="form-control" type="number" step="0.000001"
+               [(ngModel)]="form.longitude" placeholder="1.2228" />
+      </div>
+
+      <div>
+        <label class="form-label" for="fo-quartier">Quartier</label>
+        <input id="fo-quartier" class="form-control" list="liste-quartiers-foyer"
+               [(ngModel)]="form.secteurNom" />
+        <datalist id="liste-quartiers-foyer">
+          <option *ngFor="let s of secteurs" [value]="s.nom_secteur"></option>
+        </datalist>
+      </div>
+
+      <div>
+        <label class="form-label" for="fo-personnes">Personnes au foyer</label>
+        <input id="fo-personnes" class="form-control" type="number" min="1"
+               [(ngModel)]="form.nombrePersonnes" />
+      </div>
+
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="fo-client">Client rattache</label>
+        <select id="fo-client" class="form-select" [(ngModel)]="form.clientId">
+          <option [ngValue]="null">Aucun</option>
+          <option *ngFor="let c of clients" [ngValue]="c.id">
+            {{ c.prenom }} {{ c.nom }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ct-modal__foot">
+      <button class="btn btn-outline-secondary" (click)="fermer()" [disabled]="enregistrement">
+        Annuler
+      </button>
+      <button class="btn btn-success" (click)="enregistrer()" [disabled]="enregistrement">
+        {{ enregistrement ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>

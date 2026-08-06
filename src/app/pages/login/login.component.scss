@@ -1,0 +1,336 @@
+// ── Ecran ────────────────────────────────────────────────────────────
+.ct-connexion {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  place-items: center;
+  padding: var(--ct-space-6);
+  overflow: hidden;
+  isolation: isolate;
+  background: #061810;
+}
+
+// Photo terrain, legerement adoucie.
+// Un flou trop fort supprimerait toute structure derriere la carte, et le
+// verre depoli n'aurait plus rien a refracter : il rendrait alors comme un
+// simple rectangle sombre.
+.ct-connexion__fond {
+  position: absolute;
+  inset: -40px;
+  z-index: -3;
+  background: url('/assets/collecte-large.jpg') center / cover no-repeat;
+  filter: blur(7px) saturate(1.2) brightness(.62);
+  transform: scale(1.08);
+}
+
+// Degrade de lisibilite pose entre la photo et le contenu.
+.ct-connexion__voile {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(70% 60% at 50% 42%, rgba(4, 16, 11, .35) 0%, rgba(4, 16, 11, .78) 100%),
+    linear-gradient(180deg, rgba(4, 16, 11, .55) 0%, transparent 30%, rgba(4, 16, 11, .7) 100%);
+}
+
+.ct-connexion__halo {
+  position: absolute;
+  z-index: -2;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .5;
+  // Deplacement tres lent : la page reste vivante sans distraire.
+  animation: ct-halo 22s ease-in-out infinite alternate;
+}
+
+.ct-connexion__halo--vert {
+  width: 46vw;
+  height: 46vw;
+  top: -12vw;
+  left: -10vw;
+  background: var(--ct-primary-500);
+}
+
+.ct-connexion__halo--bleu {
+  width: 40vw;
+  height: 40vw;
+  right: -12vw;
+  bottom: -14vw;
+  background: var(--ct-accent-600);
+  animation-delay: -11s;
+}
+
+@keyframes ct-halo {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(4vw, 3vw, 0) scale(1.15); }
+}
+
+// ── Lien de retour ───────────────────────────────────────────────────
+.ct-connexion__retour {
+  justify-self: start;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--ct-radius-full);
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .07);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(255, 255, 255, .9);
+  font-size: var(--ct-text-sm);
+  text-decoration: none;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease),
+              color var(--ct-duration-fast) var(--ct-ease),
+              transform var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover {
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    transform: translateX(-2px);
+  }
+}
+
+// ── Bloc central ─────────────────────────────────────────────────────
+// La carte s'elargit d'environ un centimetre, mais la marge interieure
+// augmente d'autant : les champs conservent exactement leur largeur, seul
+// l'espace qui les entoure s'agrandit.
+.ct-connexion__centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 458px;   // 420 px + 38 px (~1 cm)
+}
+
+// ── Logo dans son rond ───────────────────────────────────────────────
+.ct-logo-anime {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  margin-bottom: var(--ct-space-6);
+
+  &:hover .ct-logo-anime__disque { transform: scale(1.06); }
+}
+
+.ct-logo-anime__disque {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: #fff;
+  // Halo clair plutot qu'une ombre noire : sur fond sombre, l'ombre
+  // formait une tache terne autour du logo.
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .55),
+    0 0 40px rgba(120, 220, 170, .28),
+    0 14px 40px rgba(0, 0, 0, .3);
+  transition: transform 420ms var(--ct-ease-rebond);
+
+  img { width: 78%; height: auto; }
+}
+
+// Les anneaux pulsent en decalage : le logo semble respirer.
+.ct-logo-anime__anneau {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .3);
+  animation: ct-respire 3.6s var(--ct-ease) infinite;
+}
+
+.ct-logo-anime__anneau--interne {
+  width: 134px;
+  height: 134px;
+}
+
+.ct-logo-anime__anneau--externe {
+  width: 168px;
+  height: 168px;
+  border-color: rgba(255, 255, 255, .16);
+  animation-delay: .5s;
+}
+
+@keyframes ct-respire {
+  0%   { transform: scale(1);    opacity: .75; }
+  60%  { transform: scale(1.07); opacity: .15; }
+  100% { transform: scale(1);    opacity: .75; }
+}
+
+// ── Carte du formulaire ──────────────────────────────────────────────
+.ct-connexion__carte {
+  width: 100%;
+  // 47 px de marge laterale : la carte gagne 38 px de large, les champs
+  // gardent leurs 364 px d'origine.
+  padding: var(--ct-space-8) 2.95rem;
+  border-radius: var(--ct-radius-xl);
+  // Assez opaque pour garantir le contraste du texte, assez transparent
+  // pour laisser deviner la photo au travers.
+  --ct-verre-fond: rgba(8, 22, 16, .62);
+  --ct-verre-bordure: rgba(255, 255, 255, .2);
+  --ct-verre-reflet: rgba(255, 255, 255, .38);
+  --ct-verre-flou: blur(22px) saturate(1.5);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, .45),
+    inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+.ct-connexion__tete {
+  text-align: center;
+  margin-bottom: var(--ct-space-6);
+}
+
+.ct-connexion__titre {
+  margin: 0;
+  font-size: var(--ct-text-xl);
+  font-weight: var(--ct-weight-bold);
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.ct-connexion__soustitre {
+  margin: var(--ct-space-1) 0 0;
+  font-size: var(--ct-text-sm);
+  color: rgba(255, 255, 255, .78);
+}
+
+.ct-connexion__erreur {
+  margin-bottom: var(--ct-space-4);
+  background: rgba(197, 52, 52, .18);
+  border-color: rgba(229, 103, 103, .45);
+  color: #ffc9c9;
+}
+
+// ── Champs ───────────────────────────────────────────────────────────
+.ct-champ { margin-bottom: var(--ct-space-4); }
+
+.ct-champ .form-label {
+  color: rgba(255, 255, 255, .85);
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-medium);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.ct-champ__enveloppe {
+  position: relative;
+
+  .form-control {
+    height: 46px;
+    padding-left: 42px;
+    padding-right: 42px;
+    background: rgba(255, 255, 255, .07);
+    border-color: rgba(255, 255, 255, .16);
+    color: #fff;
+    border-radius: var(--ct-radius);
+
+    &::placeholder { color: rgba(255, 255, 255, .52); }
+
+    &:focus {
+      background: rgba(255, 255, 255, .12);
+      border-color: var(--ct-accent-400);
+      box-shadow: 0 0 0 3px rgba(55, 168, 224, .28);
+      color: #fff;
+    }
+  }
+}
+
+.ct-champ__icone {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, .6);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ct-champ__bascule {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--ct-radius-sm);
+  background: transparent;
+  color: rgba(255, 255, 255, .68);
+  cursor: pointer;
+  z-index: 2;
+
+  &:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+}
+
+// ── Bouton ───────────────────────────────────────────────────────────
+.ct-connexion__valider {
+  width: 100%;
+  height: 46px;
+  margin-top: var(--ct-space-2);
+  font-weight: var(--ct-weight-semibold);
+  border-radius: var(--ct-radius);
+  box-shadow: 0 8px 24px rgba(27, 104, 61, .4);
+  transition: transform var(--ct-duration-fast) var(--ct-ease),
+              box-shadow var(--ct-duration) var(--ct-ease),
+              background-color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(27, 104, 61, .5);
+  }
+}
+
+.ct-connexion__chargement {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+}
+
+.ct-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ct-spin .7s linear infinite;
+}
+
+@keyframes ct-spin { to { transform: rotate(360deg); } }
+
+.ct-connexion__mention {
+  margin: var(--ct-space-5) 0 0;
+  font-size: var(--ct-text-xs);
+  line-height: var(--ct-leading-normal);
+  color: rgba(255, 255, 255, .62);
+  text-align: center;
+}
+
+.ct-connexion__pied {
+  align-self: end;
+  font-size: var(--ct-text-xs);
+  color: rgba(255, 255, 255, .55);
+  letter-spacing: .04em;
+}
+
+// ── Petits ecrans ────────────────────────────────────────────────────
+@media (max-width: 520px) {
+  .ct-connexion { padding: var(--ct-space-4); }
+  .ct-connexion__carte { padding: var(--ct-space-6) var(--ct-space-5); }
+  .ct-logo-anime { width: 132px; height: 132px; }
+  .ct-logo-anime__disque { width: 86px; height: 86px; }
+  .ct-logo-anime__anneau--interne { width: 106px; height: 106px; }
+  .ct-logo-anime__anneau--externe { width: 132px; height: 132px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-connexion__halo,
+  .ct-logo-anime__anneau { animation: none; }
+}

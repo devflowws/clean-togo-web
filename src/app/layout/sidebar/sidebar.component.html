@@ -1,0 +1,46 @@
+<nav class="ct-nav" [class.ct-nav--reduite]="reduite" aria-label="Navigation principale">
+
+  <!-- Meme traitement que sur l'ecran de connexion : la marque dans un
+       disque, cernee d'anneaux qui pulsent. -->
+  <a class="ct-nav__brand" routerLink="/admin" [attr.title]="reduite ? 'CleanTogo' : null">
+    <span class="ct-logo-anime" [class.ct-logo-anime--compact]="reduite">
+      <span class="ct-logo-anime__anneau ct-logo-anime__anneau--externe"></span>
+      <span class="ct-logo-anime__anneau ct-logo-anime__anneau--interne"></span>
+      <span class="ct-logo-anime__disque">
+        <img src="assets/logo-marque.png" alt="" />
+      </span>
+    </span>
+
+    <span class="ct-nav__mot" *ngIf="!reduite">
+      <span class="ct-nav__mot-clean">Clean</span><span class="ct-nav__mot-togo">Togo</span>
+      <span class="ct-nav__mot-sous">Gestion de la collecte</span>
+    </span>
+  </a>
+
+  <div class="ct-nav__scroll">
+    <div class="ct-nav__group" *ngFor="let g of groupes">
+      <div class="ct-nav__group-title" *ngIf="!reduite">{{ g.titre }}</div>
+      <div class="ct-nav__group-rule" *ngIf="reduite" aria-hidden="true"></div>
+
+      <a *ngFor="let l of g.liens"
+         class="ct-nav__link"
+         [routerLink]="l.route"
+         routerLinkActive="is-active"
+         [routerLinkActiveOptions]="{ exact: !!l.exact }"
+         [attr.title]="reduite ? l.libelle : null">
+        <app-icon [name]="l.icone" [size]="18"></app-icon>
+        <span class="ct-nav__label" *ngIf="!reduite">{{ l.libelle }}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="ct-nav__footer">
+    <a class="ct-nav__link"
+       routerLink="/admin/profile"
+       routerLinkActive="is-active"
+       [attr.title]="reduite ? 'Profil' : null">
+      <app-icon name="profil" [size]="18"></app-icon>
+      <span class="ct-nav__label" *ngIf="!reduite">Profil</span>
+    </a>
+  </div>
+</nav>

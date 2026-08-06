@@ -1,0 +1,85 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">
+      Reclamations
+      <span class="ct-count" *ngIf="!loading">{{ list.length }}</span>
+    </h1>
+    <p class="ct-page-head__subtitle">Signalements remontes par les foyers abonnes</p>
+  </div>
+</div>
+
+<section class="ct-card">
+
+  <!-- Filtres par statut -->
+  <div class="ct-toolbar" *ngIf="!loading && list.length">
+    <div class="ct-filters" role="group" aria-label="Filtrer par statut">
+      <button type="button" class="ct-filter" [class.is-active]="filtre === 'TOUTES'"
+              (click)="filtre = 'TOUTES'">
+        Toutes <span class="ct-filter__n">{{ list.length }}</span>
+      </button>
+      <button type="button" class="ct-filter" [class.is-active]="filtre === 'OUVERTE'"
+              (click)="filtre = 'OUVERTE'">
+        Ouvertes <span class="ct-filter__n">{{ compte('OUVERTE') }}</span>
+      </button>
+      <button type="button" class="ct-filter" [class.is-active]="filtre === 'EN_COURS'"
+              (click)="filtre = 'EN_COURS'">
+        En cours <span class="ct-filter__n">{{ compte('EN_COURS') }}</span>
+      </button>
+      <button type="button" class="ct-filter" [class.is-active]="filtre === 'RESOLUE'"
+              (click)="filtre = 'RESOLUE'">
+        Resolues <span class="ct-filter__n">{{ compte('RESOLUE') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" aria-hidden="true">
+    <span class="ct-skeleton ct-skeleton--row" *ngFor="let i of [1,2,3,4]"></span>
+  </div>
+
+  <div class="ct-table-wrap" *ngIf="!loading && filtrees.length">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Objet</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th class="text-end">Traitement</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let c of filtrees">
+          <td class="fw-semibold">{{ clientName(c.clientId) }}</td>
+          <td>{{ c.objet || '—' }}</td>
+          <td class="ct-cell-muted ct-cell-clamp">{{ c.description }}</td>
+          <td class="ct-cell-num ct-cell-muted">{{ formatDate(c.dateCreation) }}</td>
+          <td>
+            <span class="ct-badge" [ngClass]="badgeClass(c.statut)">{{ libelle(c.statut) }}</span>
+          </td>
+          <td>
+            <div class="ct-actions">
+              <button class="btn btn-sm btn-outline-warning"
+                      *ngIf="(c.statut ?? 'OUVERTE') === 'OUVERTE'"
+                      (click)="setStatus(c, 'EN_COURS')">Prendre en charge</button>
+
+              <button class="btn btn-sm btn-outline-success"
+                      *ngIf="(c.statut ?? 'OUVERTE') !== 'RESOLUE'"
+                      (click)="setStatus(c, 'RESOLUE')">Resoudre</button>
+
+              <span class="ct-cell-muted" *ngIf="(c.statut ?? 'OUVERTE') === 'RESOLUE'">Traitee</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-table-empty *ngIf="!loading && !filtrees.length"
+                   [message]="list.length ? 'Aucune reclamation dans ce statut' : 'Aucune reclamation'"
+                   [detail]="list.length
+                     ? 'Changez de filtre pour voir les autres reclamations.'
+                     : 'Les signalements envoyes depuis l\'application mobile apparaitront ici.'"
+                   icone="reclamations"></app-table-empty>
+</section>

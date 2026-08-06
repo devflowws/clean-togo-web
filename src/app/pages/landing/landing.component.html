@@ -1,0 +1,220 @@
+<!-- ── Barre de navigation ───────────────────────────────────────────── -->
+<header class="ct-nav-pub" [class.est-condensee]="navCondensee">
+  <div class="ct-pub-contenu ct-nav-pub__inner">
+    <a class="ct-nav-pub__marque" routerLink="/">
+      <span class="ct-logo-rond ct-logo-rond--petit">
+        <img src="assets/Logo_CleanTogo.png" alt="CleanTogo" />
+      </span>
+    </a>
+
+    <nav class="ct-nav-pub__liens" aria-label="Sections">
+      <button type="button" (click)="allerA('atouts')">La plateforme</button>
+      <button type="button" (click)="allerA('demarche')">Comment ca marche</button>
+      <button type="button" (click)="allerA('terrain')">Sur le terrain</button>
+    </nav>
+
+    <!-- Acces discret : la page s'adresse d'abord aux habitants, la
+         connexion ne concerne que les gestionnaires du service. -->
+    <a class="ct-nav-pub__acces" routerLink="/login">
+      <app-icon name="profil" [size]="14"></app-icon>
+      Espace gestionnaire
+    </a>
+  </div>
+</header>
+
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<section class="ct-hero" #hero>
+  <div class="ct-hero__fond"
+       [style.transform]="'translate3d(0, ' + decalageFond + 'px, 0) scale(1.08)'"></div>
+  <div class="ct-hero__voile"></div>
+
+  <!-- Le contenu est cale a gauche : la photo reste lisible sur la droite,
+       ce qu'un bloc centre recouvrait entierement. -->
+  <div class="ct-pub-contenu ct-hero__contenu" [style.opacity]="opaciteHero">
+
+    <h1 class="ct-hero__titre ct-apparait">
+      Une planete propre,<br>
+      un avenir durable
+    </h1>
+
+    <p class="ct-hero__texte ct-apparait ct-retard-1">
+      La plateforme qui structure la collecte des dechets menagers a Lome :
+      chaque foyer localise, chaque tournee planifiee, chaque passage trace.
+    </p>
+
+    <div class="ct-hero__actions ct-apparait ct-retard-2">
+      <button class="btn btn-success btn-lg" type="button" (click)="allerA('atouts')">
+        Decouvrir la plateforme
+        <app-icon name="chevron-droite" [size]="16"></app-icon>
+      </button>
+      <button class="btn btn-lg ct-btn-verre" type="button" (click)="allerA('acces')">
+        Je suis un foyer
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Atouts ───────────────────────────────────────────────────────── -->
+<section class="ct-section" id="atouts">
+  <div class="ct-pub-contenu">
+
+    <header class="ct-section__tete" data-reveler>
+      <span class="ct-section__etiquette">La plateforme</span>
+      <h2 class="ct-section__titre">Quatre problemes, une reponse</h2>
+      <p class="ct-section__texte">
+        CleanTogo n'automatise pas un service qui existe deja : il rend
+        possible ce que l'absence d'adressage empechait de faire.
+      </p>
+    </header>
+
+    <div class="ct-atouts">
+      <article class="ct-atout" *ngFor="let a of atouts; let i = index"
+               data-reveler [style.--ct-retard]="(i * 90) + 'ms'">
+        <span class="ct-atout__icone">
+          <app-icon [name]="$any(a.icone)" [size]="20"></app-icon>
+        </span>
+        <h3 class="ct-atout__titre">{{ a.titre }}</h3>
+        <p class="ct-atout__texte">{{ a.texte }}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── Demarche ─────────────────────────────────────────────────────── -->
+<section class="ct-section ct-section--alt" id="demarche">
+  <div class="ct-pub-contenu">
+
+    <header class="ct-section__tete" data-reveler>
+      <span class="ct-section__etiquette">Comment ca marche</span>
+      <h2 class="ct-section__titre">Du foyer au camion, en trois temps</h2>
+    </header>
+
+    <ol class="ct-etapes">
+      <li class="ct-etape" *ngFor="let e of etapes; let i = index"
+          data-reveler [style.--ct-retard]="(i * 120) + 'ms'">
+        <span class="ct-etape__numero">{{ e.numero }}</span>
+        <div>
+          <h3 class="ct-etape__titre">{{ e.titre }}</h3>
+          <p class="ct-etape__texte">{{ e.texte }}</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ── Terrain ──────────────────────────────────────────────────────── -->
+<section class="ct-terrain" id="terrain">
+  <div class="ct-pub-contenu ct-terrain__grille">
+
+    <div class="ct-terrain__texte" data-reveler>
+      <span class="ct-section__etiquette">Sur le terrain</span>
+      <h2 class="ct-section__titre">Une equipe, un camion, un quartier</h2>
+      <p class="ct-section__texte">
+        Derriere chaque ligne du tableau de bord, il y a une equipe qui
+        remonte une rue de Be sous le soleil. La plateforme existe pour leur
+        faire gagner des passages, pas pour les compter.
+      </p>
+
+      <ul class="ct-terrain__points">
+        <li>
+          <app-icon name="coche" [size]="15"></app-icon>
+          <span>Feuille de route sur carte, hors connexion</span>
+        </li>
+        <li>
+          <app-icon name="coche" [size]="15"></app-icon>
+          <span>Detection automatique du passage a proximite</span>
+        </li>
+        <li>
+          <app-icon name="coche" [size]="15"></app-icon>
+          <span>Historique consultable par quartier et par periode</span>
+        </li>
+      </ul>
+    </div>
+
+    <figure class="ct-terrain__image" data-reveler>
+      <img src="assets/collecte-terrain.jpg"
+           alt="Equipe CleanTogo collectant les dechets dans une rue de Lome"
+           loading="lazy" />
+      <figcaption class="ct-glass ct-glass--sombre">
+        <strong>Quartier de Be</strong>
+        <span>Collecte du matin</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ── Deux publics, deux portes ────────────────────────────────────── -->
+<section class="ct-appel" id="acces">
+  <div class="ct-pub-contenu ct-appel__contenu" data-reveler>
+    <h2 class="ct-appel__titre">Agissons ensemble pour un Togo propre</h2>
+    <p class="ct-appel__texte">
+      Habitants et gestionnaires n'utilisent pas le meme outil : chacun
+      dispose de son espace.
+    </p>
+
+    <div class="ct-portes">
+      <!-- Habitants : leur outil est l'application mobile -->
+      <article class="ct-glass ct-glass--sombre ct-porte">
+        <span class="ct-porte__icone">
+          <app-icon name="clients" [size]="20"></app-icon>
+        </span>
+        <h3 class="ct-porte__titre">Vous etes un foyer</h3>
+        <p class="ct-porte__texte">
+          L'application mobile vous permet de vous abonner, de suivre le
+          passage du camion, de payer et de signaler un incident.
+        </p>
+        <span class="ct-porte__mention">Application disponible prochainement</span>
+      </article>
+
+      <!-- Gestionnaires : la plateforme web -->
+      <article class="ct-glass ct-glass--sombre ct-porte">
+        <span class="ct-porte__icone">
+          <app-icon name="dashboard" [size]="20"></app-icon>
+        </span>
+        <h3 class="ct-porte__titre">Vous gerez le service</h3>
+        <p class="ct-porte__texte">
+          Foyers, tournees, chauffeurs, paiements et reclamations reunis
+          dans un seul espace de pilotage.
+        </p>
+        <a class="btn ct-btn-clair ct-porte__action" routerLink="/login">
+          Se connecter
+          <app-icon name="chevron-droite" [size]="15"></app-icon>
+        </a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── Pied de page ─────────────────────────────────────────────────── -->
+<footer class="ct-pied">
+  <div class="ct-pub-contenu ct-pied__inner">
+    <div class="ct-pied__marque">
+      <img src="assets/Logo_CleanTogo.png" alt="CleanTogo" />
+      <p>Gestion de la collecte des dechets menagers</p>
+    </div>
+
+    <div class="ct-pied__infos">
+      <span>+228 93 81 59 82</span>
+      <span>www.cleantogo.com</span>
+      <span>Lome, Togo</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ── Retour en haut ───────────────────────────────────────────────────
+     Remplace l'invitation a descendre : elle n'avait plus d'utilite une
+     fois la page parcourue. L'anneau restitue la progression de lecture. -->
+<button class="ct-remonter" type="button"
+        [class.est-visible]="boutonHautVisible"
+        [attr.tabindex]="boutonHautVisible ? 0 : -1"
+        [attr.aria-hidden]="!boutonHautVisible"
+        (click)="remonter()"
+        aria-label="Revenir en haut de la page">
+  <svg class="ct-remonter__anneau" viewBox="0 0 52 52" aria-hidden="true">
+    <circle class="ct-remonter__piste" cx="26" cy="26" r="23"></circle>
+    <circle class="ct-remonter__jauge" cx="26" cy="26" r="23"
+            [attr.stroke-dasharray]="perimetreAnneau"
+            [attr.stroke-dashoffset]="offsetAnneau"></circle>
+  </svg>
+  <app-icon name="chevron-haut" [size]="18"></app-icon>
+</button>

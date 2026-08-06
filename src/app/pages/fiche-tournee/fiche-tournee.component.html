@@ -1,0 +1,145 @@
+<!-- Barre d'actions, retiree a l'impression -->
+<div class="ct-page-head ct-sans-impression">
+  <div>
+    <h1 class="ct-page-head__title">Fiche de tournee</h1>
+    <p class="ct-page-head__subtitle">Document a remettre au chauffeur</p>
+  </div>
+
+  <div class="ct-fiche-actions">
+    <button class="btn btn-outline-secondary" (click)="retour()">
+      <app-icon name="chevron-gauche" [size]="15"></app-icon>
+      Retour
+    </button>
+    <button class="btn btn-outline-secondary" (click)="copierLien()">Copier le lien</button>
+    <button class="btn btn-success" (click)="imprimer()" [disabled]="chargement || introuvable">
+      Imprimer
+    </button>
+  </div>
+</div>
+
+<div class="ct-card ct-sans-impression" *ngIf="chargement">
+  <span class="ct-skeleton ct-skeleton--card"></span>
+</div>
+
+<app-table-empty *ngIf="introuvable"
+                 message="Tournee introuvable"
+                 detail="Cette tournee a peut-etre ete supprimee."
+                 icone="tournees"></app-table-empty>
+
+<!-- ── La feuille ────────────────────────────────────────────────── -->
+<article class="ct-feuille ct-impression" *ngIf="!chargement && tournee as t">
+
+  <!-- En-tete -->
+  <header class="ct-feuille__tete">
+    <div class="ct-feuille__marque">
+      <img src="assets/Logo_CleanTogo.png" alt="CleanTogo" />
+      <p class="ct-feuille__baseline">Une planete propre, un avenir durable</p>
+    </div>
+
+    <div class="ct-feuille__meta">
+      <span class="ct-feuille__type">Fiche de tournee</span>
+      <span class="ct-feuille__num">N&deg; {{ t.id }}</span>
+    </div>
+  </header>
+
+  <!-- Bandeau principal -->
+  <section class="ct-feuille__bandeau">
+    <div>
+      <span class="ct-feuille__etiquette">Date de passage</span>
+      <strong class="ct-feuille__valeur">{{ t.dateISO || '—' }}</strong>
+    </div>
+    <div>
+      <span class="ct-feuille__etiquette">Chauffeur</span>
+      <strong class="ct-feuille__valeur">{{ t.chauffeurNom || 'Non assigne' }}</strong>
+    </div>
+    <div>
+      <span class="ct-feuille__etiquette">Quartiers</span>
+      <strong class="ct-feuille__valeur">{{ t.quartier || '—' }}</strong>
+    </div>
+    <div>
+      <span class="ct-feuille__etiquette">Statut</span>
+      <strong class="ct-feuille__valeur">{{ libelleStatut }}</strong>
+    </div>
+  </section>
+
+  <!-- Resume chiffre -->
+  <section class="ct-feuille__chiffres">
+    <div class="ct-feuille__chiffre">
+      <span class="ct-feuille__nombre">{{ foyers.length }}</span>
+      <span class="ct-feuille__legende">foyers a desservir</span>
+    </div>
+    <div class="ct-feuille__chiffre">
+      <span class="ct-feuille__nombre">{{ totalPersonnes }}</span>
+      <span class="ct-feuille__legende">personnes couvertes</span>
+    </div>
+    <div class="ct-feuille__chiffre">
+      <span class="ct-feuille__nombre">{{ parSecteur.length }}</span>
+      <span class="ct-feuille__legende">quartiers</span>
+    </div>
+    <div class="ct-feuille__chiffre">
+      <span class="ct-feuille__nombre">{{ t.heureDebut || '—' }}</span>
+      <span class="ct-feuille__legende">heure de depart</span>
+    </div>
+  </section>
+
+  <!-- Ordre de passage -->
+  <section class="ct-feuille__section" *ngFor="let groupe of parSecteur">
+    <h2 class="ct-feuille__titre-secteur">
+      Quartier : {{ groupe.nom }}
+      <span class="ct-feuille__compte">{{ groupe.foyers.length }} foyer(s)</span>
+    </h2>
+
+    <table class="ct-feuille__table">
+      <thead>
+        <tr>
+          <th class="ct-col-num">N&deg;</th>
+          <th>Adresse</th>
+          <th>Point de repere</th>
+          <th class="ct-col-code">Code</th>
+          <th class="ct-col-pers">Pers.</th>
+          <th class="ct-col-fait">Servi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of groupe.foyers; let i = index">
+          <td class="ct-col-num">{{ i + 1 }}</td>
+          <td><strong>{{ f.adresse || 'Sans adresse' }}</strong></td>
+          <td class="ct-feuille__repere">{{ f.repere || '—' }}</td>
+          <td class="ct-col-code"><code>{{ f.codeCourt || '—' }}</code></td>
+          <td class="ct-col-pers">{{ f.nombrePersonnes ?? '—' }}</td>
+          <!-- Case a cocher au stylo, sur le terrain -->
+          <td class="ct-col-fait"><span class="ct-case"></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <app-table-empty *ngIf="!parSecteur.length"
+                   message="Aucun foyer rattache aux quartiers de cette tournee"
+                   detail="Declarez les foyers depuis l'ecran Foyers pour qu'ils apparaissent ici."
+                   icone="localisation"></app-table-empty>
+
+  <!-- Observations et signatures -->
+  <section class="ct-feuille__section">
+    <h2 class="ct-feuille__titre-secteur">Observations du chauffeur</h2>
+    <div class="ct-feuille__lignes">
+      <span *ngFor="let l of [1,2,3]"></span>
+    </div>
+  </section>
+
+  <section class="ct-feuille__signatures">
+    <div>
+      <span class="ct-feuille__etiquette">Signature du chauffeur</span>
+      <div class="ct-feuille__cadre-signature"></div>
+    </div>
+    <div>
+      <span class="ct-feuille__etiquette">Visa du responsable</span>
+      <div class="ct-feuille__cadre-signature"></div>
+    </div>
+  </section>
+
+  <footer class="ct-feuille__pied">
+    <span>CleanTogo &middot; Gestion de la collecte des dechets menagers &middot; Lome, Togo</span>
+    <span>Fiche editee le {{ editeLe | date:'dd/MM/yyyy a HH:mm' }}</span>
+  </footer>
+</article>

@@ -1,0 +1,813 @@
+// =====================================================================
+//  Composants — surcouche Bootstrap alignee sur les jetons CleanTogo
+// =====================================================================
+
+// ── Cartes ───────────────────────────────────────────────────────────
+// Les cartes laissent transparaitre les halos du fond : elles se posent
+// sur la page au lieu d'y etre decoupees.
+.ct-card {
+  position: relative;
+  background: color-mix(in srgb, var(--ct-surface) 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-lg);
+  padding: var(--ct-space-5);
+  box-shadow: var(--ct-shadow-xs);
+  transition: box-shadow var(--ct-duration) var(--ct-ease),
+              border-color var(--ct-duration) var(--ct-ease),
+              transform var(--ct-duration) var(--ct-ease);
+
+  // Filet lumineux sur l'arete haute : donne l'epaisseur du verre.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, var(--ct-verre-reflet) 35%, var(--ct-verre-reflet) 65%, transparent);
+    opacity: .5;
+    pointer-events: none;
+  }
+}
+
+.ct-card--interactive:hover {
+  box-shadow: var(--ct-shadow);
+  border-color: var(--ct-border-strong);
+}
+
+.ct-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ct-space-3);
+  margin-bottom: var(--ct-space-4);
+}
+
+.ct-card__title {
+  font-size: var(--ct-text-md);
+  font-weight: var(--ct-weight-semibold);
+  margin: 0;
+}
+
+// ── En-tete de page ──────────────────────────────────────────────────
+.ct-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ct-space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--ct-space-5);
+}
+
+.ct-page-head__title {
+  font-size: var(--ct-text-2xl);
+  font-weight: var(--ct-weight-bold);
+  letter-spacing: var(--ct-tracking-tight);
+  margin: 0;
+}
+
+.ct-page-head__subtitle {
+  color: var(--ct-text-muted);
+  font-size: var(--ct-text-sm);
+  margin: var(--ct-space-1) 0 0;
+}
+
+// ── Boutons ──────────────────────────────────────────────────────────
+.btn {
+  --bs-btn-font-size: var(--ct-text-base);
+  border-radius: var(--ct-radius);
+  font-weight: var(--ct-weight-medium);
+  padding: 0.5rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ct-space-2);
+  border-width: 1px;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease),
+              border-color var(--ct-duration-fast) var(--ct-ease),
+              color var(--ct-duration-fast) var(--ct-ease),
+              box-shadow var(--ct-duration-fast) var(--ct-ease),
+              transform var(--ct-duration-fast) var(--ct-ease);
+
+  &:active { transform: translateY(1px); }
+  &:disabled, &.disabled { opacity: .55; cursor: not-allowed; transform: none; }
+}
+
+.btn-sm {
+  --bs-btn-font-size: var(--ct-text-sm);
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--ct-radius-sm);
+}
+
+.btn-success,
+.btn-primary {
+  background: var(--ct-action);
+  border-color: var(--ct-action);
+  color: #fff;
+
+  &:hover, &:focus {
+    background: var(--ct-action-hover);
+    border-color: var(--ct-action-hover);
+    color: #fff;
+  }
+}
+
+.btn-outline-secondary {
+  color: var(--ct-text);
+  border-color: var(--ct-border-strong);
+  background: var(--ct-surface);
+
+  &:hover, &:focus {
+    background: var(--ct-surface-sunken);
+    border-color: var(--ct-border-strong);
+    color: var(--ct-text);
+  }
+}
+
+.btn-outline-primary {
+  color: var(--ct-primary-600);
+  border-color: var(--ct-primary-300);
+  background: transparent;
+
+  &:hover, &:focus {
+    background: var(--ct-primary-soft);
+    border-color: var(--ct-primary-400);
+    color: var(--ct-primary-700);
+  }
+}
+
+.btn-outline-danger {
+  color: var(--ct-danger);
+  border-color: color-mix(in srgb, var(--ct-danger) 40%, transparent);
+  background: transparent;
+
+  &:hover, &:focus {
+    background: var(--ct-danger-soft);
+    border-color: var(--ct-danger);
+    color: var(--ct-danger);
+  }
+}
+
+.btn-outline-warning {
+  color: var(--ct-warning);
+  border-color: color-mix(in srgb, var(--ct-warning) 40%, transparent);
+  background: transparent;
+
+  &:hover, &:focus {
+    background: var(--ct-warning-soft);
+    border-color: var(--ct-warning);
+    color: var(--ct-warning);
+  }
+}
+
+.btn-outline-success {
+  color: var(--ct-success);
+  border-color: color-mix(in srgb, var(--ct-success) 40%, transparent);
+  background: transparent;
+
+  &:hover, &:focus {
+    background: var(--ct-success-soft);
+    border-color: var(--ct-success);
+    color: var(--ct-success);
+  }
+}
+
+// ── Champs de formulaire ─────────────────────────────────────────────
+.form-label {
+  font-size: var(--ct-text-sm);
+  font-weight: var(--ct-weight-medium);
+  color: var(--ct-text-muted);
+  margin-bottom: var(--ct-space-1);
+}
+
+.form-control,
+.form-select {
+  background: var(--ct-surface);
+  border: 1px solid var(--ct-border-strong);
+  border-radius: var(--ct-radius);
+  color: var(--ct-text);
+  font-size: var(--ct-text-base);
+  padding: 0.5rem 0.75rem;
+  transition: border-color var(--ct-duration-fast) var(--ct-ease),
+              box-shadow var(--ct-duration-fast) var(--ct-ease);
+
+  &::placeholder { color: var(--ct-text-subtle); }
+
+  &:focus {
+    background: var(--ct-surface);
+    color: var(--ct-text);
+    border-color: var(--ct-accent-400);
+    box-shadow: var(--ct-ring);
+  }
+
+  &:disabled { background: var(--ct-surface-sunken); opacity: .7; }
+}
+
+.form-select {
+  // Chevron dessine, pour rester independant des polices systeme.
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236e7b77' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 15px;
+  padding-right: 2.2rem;
+}
+
+.form-text { color: var(--ct-text-subtle); font-size: var(--ct-text-xs); }
+
+// ── Tableaux ─────────────────────────────────────────────────────────
+// Le tableau defile horizontalement plutot que d'ecraser ses colonnes,
+// et n'entraine pas la page avec lui.
+.ct-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--ct-radius);
+  max-width: 100%;
+
+  // Largeur minimale sous laquelle les cellules deviendraient illisibles.
+  table { min-width: 620px; }
+}
+
+// Ombre portee sur le bord droit tant qu'il reste du contenu a decouvrir.
+@media (max-width: 760px) {
+  .ct-table-wrap {
+    background:
+      linear-gradient(90deg, var(--ct-surface) 30%, transparent) left / 24px 100% no-repeat,
+      linear-gradient(270deg, var(--ct-surface) 30%, transparent) right / 24px 100% no-repeat,
+      radial-gradient(farthest-side at 0 50%, rgba(16, 22, 21, .14), transparent) left / 12px 100% no-repeat,
+      radial-gradient(farthest-side at 100% 50%, rgba(16, 22, 21, .14), transparent) right / 12px 100% no-repeat;
+    background-attachment: local, local, scroll, scroll;
+  }
+}
+
+.table {
+  --bs-table-bg: transparent;
+  color: var(--ct-text);
+  margin: 0;
+  border-color: var(--ct-border);
+
+  thead th {
+    background: var(--ct-surface-sunken);
+    color: var(--ct-text-muted);
+    font-size: var(--ct-text-xs);
+    font-weight: var(--ct-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--ct-tracking-wide);
+    border-bottom: 1px solid var(--ct-border);
+    padding: 0.7rem 0.85rem;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  tbody td {
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid var(--ct-border);
+    vertical-align: middle;
+    color: var(--ct-text);
+  }
+
+  tbody tr {
+    transition: background-color var(--ct-duration-fast) var(--ct-ease);
+
+    &:hover td { background: var(--ct-surface-sunken); }
+    &:last-child td { border-bottom: 0; }
+  }
+}
+
+// ── Pastilles de statut ──────────────────────────────────────────────
+.badge {
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-medium);
+  padding: 0.3em 0.65em;
+  border-radius: var(--ct-radius-full);
+  letter-spacing: 0;
+}
+
+.ct-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-medium);
+  padding: 0.28em 0.7em;
+  border-radius: var(--ct-radius-full);
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  // Point de couleur, plus lisible qu'un aplat seul.
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 auto;
+  }
+}
+
+.ct-badge--neutral { background: var(--ct-surface-sunken); color: var(--ct-text-muted); border-color: var(--ct-border); }
+.ct-badge--success { background: var(--ct-success-soft); color: var(--ct-success); border-color: color-mix(in srgb, var(--ct-success) 25%, transparent); }
+.ct-badge--warning { background: var(--ct-warning-soft); color: var(--ct-warning); border-color: color-mix(in srgb, var(--ct-warning) 25%, transparent); }
+.ct-badge--danger  { background: var(--ct-danger-soft);  color: var(--ct-danger);  border-color: color-mix(in srgb, var(--ct-danger) 25%, transparent); }
+.ct-badge--info    { background: var(--ct-info-soft);    color: var(--ct-info);    border-color: color-mix(in srgb, var(--ct-info) 25%, transparent); }
+
+// ── Compteur d'elements, accole au titre de page ─────────────────────
+.ct-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15em 0.6em;
+  margin-left: var(--ct-space-2);
+  border-radius: var(--ct-radius-full);
+  background: var(--ct-surface-sunken);
+  border: 1px solid var(--ct-border);
+  color: var(--ct-text-muted);
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+// ── Barre d'outils (recherche et filtres au-dessus d'un tableau) ─────
+.ct-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--ct-space-4);
+}
+
+.ct-toolbar__search {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 420px;
+
+  .form-control { padding-left: 34px; }
+}
+
+.ct-toolbar__search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ct-text-subtle);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ct-toolbar__spacer { flex: 1 1 auto; }
+
+// ── Filtres a onglets ────────────────────────────────────────────────
+.ct-filters {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--ct-radius);
+  background: var(--ct-surface-sunken);
+  border: 1px solid var(--ct-border);
+  flex-wrap: wrap;
+}
+
+.ct-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ct-space-2);
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: var(--ct-radius-sm);
+  background: transparent;
+  color: var(--ct-text-muted);
+  font-size: var(--ct-text-sm);
+  font-weight: var(--ct-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease),
+              color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover { color: var(--ct-text); }
+
+  &.is-active {
+    background: var(--ct-surface);
+    color: var(--ct-text);
+    box-shadow: var(--ct-shadow-xs);
+  }
+}
+
+.ct-filter__n {
+  font-size: var(--ct-text-xs);
+  font-variant-numeric: tabular-nums;
+  padding: 0.05em 0.4em;
+  border-radius: var(--ct-radius-full);
+  background: var(--ct-border);
+  color: var(--ct-text-muted);
+}
+
+.ct-filter.is-active .ct-filter__n {
+  background: var(--ct-primary-600);
+  color: #fff;
+}
+
+// Tronque une description longue a deux lignes dans un tableau.
+.ct-cell-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 380px;
+}
+
+// ── Cellule identite (avatar + nom + sous-titre) ─────────────────────
+.ct-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--ct-space-3);
+  min-width: 0;
+}
+
+.ct-avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ct-primary-soft);
+  color: var(--ct-primary-700);
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-semibold);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.ct-avatar--accent { background: var(--ct-accent-soft); color: var(--ct-accent-700); }
+
+// Sur fond sombre, le texte doit s'eclaircir : seules les couleurs de
+// premier plan changent, les fonds suivent deja les jetons.
+:root[data-theme="dark"] {
+  .ct-avatar { color: var(--ct-primary-200); }
+  .ct-avatar--accent { color: var(--ct-accent-200); }
+}
+
+// Colonne : sans cela, les <span> restent en flux inline et le nom se
+// retrouve colle au sous-titre.
+.ct-identity__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.ct-identity__name {
+  font-weight: var(--ct-weight-semibold);
+  color: var(--ct-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ct-identity__sub {
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Actions de ligne ─────────────────────────────────────────────────
+.ct-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ct-space-1);
+}
+
+.ct-action {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--ct-radius-sm);
+  background: transparent;
+  color: var(--ct-text-muted);
+  cursor: pointer;
+  transition: background-color var(--ct-duration-fast) var(--ct-ease),
+              color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover {
+    background: var(--ct-surface-sunken);
+    color: var(--ct-text);
+  }
+
+  &.ct-action--danger:hover {
+    background: var(--ct-danger-soft);
+    color: var(--ct-danger);
+  }
+}
+
+// ── Texte secondaire d'une cellule ───────────────────────────────────
+.ct-cell-muted { color: var(--ct-text-muted); }
+.ct-cell-num { font-variant-numeric: tabular-nums; }
+
+// ── Fenetres modales ─────────────────────────────────────────────────
+.ct-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 14, 12, .5);
+  backdrop-filter: blur(12px) saturate(1.25);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  display: grid;
+  place-items: center;
+  z-index: 1050;
+  padding: var(--ct-space-4);
+  animation: ct-fade-in var(--ct-duration-slow) var(--ct-ease-sortie);
+}
+
+.ct-modal {
+  position: relative;
+  width: min(720px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--ct-surface-raised) 88%, transparent);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid var(--ct-verre-bordure);
+  border-radius: var(--ct-radius-xl);
+  padding: var(--ct-space-6);
+  box-shadow:
+    var(--ct-shadow-xl),
+    inset 0 1px 0 var(--ct-verre-reflet);
+  animation: ct-modal-in 460ms var(--ct-ease-rebond);
+}
+
+.ct-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ct-space-3);
+  padding-bottom: var(--ct-space-4);
+  margin-bottom: var(--ct-space-4);
+  border-bottom: 1px solid var(--ct-border);
+}
+
+.ct-modal__title {
+  font-size: var(--ct-text-lg);
+  font-weight: var(--ct-weight-semibold);
+  margin: 0;
+}
+
+.ct-modal__subtitle {
+  font-size: var(--ct-text-sm);
+  color: var(--ct-text-muted);
+  margin: var(--ct-space-1) 0 0;
+}
+
+.ct-modal__close {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--ct-radius-sm);
+  background: transparent;
+  color: var(--ct-text-muted);
+  cursor: pointer;
+
+  &:hover { background: var(--ct-surface-sunken); color: var(--ct-text); }
+}
+
+.ct-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ct-space-2);
+  padding-top: var(--ct-space-4);
+  margin-top: var(--ct-space-4);
+  border-top: 1px solid var(--ct-border);
+}
+
+// Grille de formulaire, deux colonnes qui se replient sur mobile.
+.ct-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ct-space-3);
+}
+
+.ct-form-grid__full { grid-column: 1 / -1; }
+
+@media (max-width: 620px) {
+  .ct-form-grid { grid-template-columns: 1fr; }
+}
+
+// ── Modales et panneaux sur petit ecran ──────────────────────────────
+@media (max-width: 640px) {
+  .ct-modal-backdrop {
+    padding: 0;
+    // La modale part du bas, comme une feuille : c'est le geste attendu
+    // sur telephone, et le pouce atteint les boutons.
+    align-items: flex-end;
+  }
+
+  .ct-modal {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: var(--ct-radius-xl) var(--ct-radius-xl) 0 0;
+    padding: var(--ct-space-5);
+    animation: ct-feuille-in 380ms var(--ct-ease-sortie);
+  }
+
+  .ct-modal__foot {
+    flex-direction: column-reverse;
+
+    .btn { width: 100%; }
+  }
+
+  .ct-drawer {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .ct-conf__boite { width: 100%; }
+}
+
+@keyframes ct-feuille-in {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Panneau lateral ──────────────────────────────────────────────────
+.ct-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 22, 21, .45);
+  backdrop-filter: blur(3px);
+  z-index: 1040;
+  display: flex;
+  justify-content: flex-end;
+  animation: ct-fade-in var(--ct-duration) var(--ct-ease);
+}
+
+.ct-drawer {
+  width: min(420px, 92vw);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--ct-surface-raised);
+  border-left: 1px solid var(--ct-border);
+  padding: var(--ct-space-5);
+  box-shadow: var(--ct-shadow-xl);
+  animation: ct-drawer-in var(--ct-duration-slow) var(--ct-ease);
+}
+
+// ── Squelettes de chargement ─────────────────────────────────────────
+// Remplacent les textes "Chargement..." : la page conserve sa structure
+// pendant le chargement, ce qui evite l'effet de saut au remplissage.
+.ct-skeleton {
+  display: block;
+  border-radius: var(--ct-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--ct-surface-sunken) 0%,
+    var(--ct-border) 50%,
+    var(--ct-surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: ct-shimmer 1.4s ease-in-out infinite;
+}
+
+.ct-skeleton--text { height: 0.85rem; margin-bottom: var(--ct-space-2); }
+.ct-skeleton--title { height: 1.4rem; width: 40%; margin-bottom: var(--ct-space-3); }
+.ct-skeleton--row { height: 2.6rem; margin-bottom: var(--ct-space-2); border-radius: var(--ct-radius-sm); }
+.ct-skeleton--card { height: 7rem; border-radius: var(--ct-radius-lg); }
+
+// ── Etat vide ────────────────────────────────────────────────────────
+.ct-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ct-space-3);
+  padding: var(--ct-space-10) var(--ct-space-5);
+  text-align: center;
+  color: var(--ct-text-muted);
+}
+
+.ct-empty__icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ct-radius-full);
+  background: var(--ct-surface-sunken);
+  color: var(--ct-text-subtle);
+}
+
+.ct-empty__title {
+  font-size: var(--ct-text-md);
+  font-weight: var(--ct-weight-semibold);
+  color: var(--ct-text);
+  margin: 0;
+}
+
+.ct-empty__text { font-size: var(--ct-text-sm); margin: 0; max-width: 34ch; }
+
+// ── Alertes ──────────────────────────────────────────────────────────
+.alert {
+  border-radius: var(--ct-radius);
+  border: 1px solid var(--ct-border);
+  background: var(--ct-surface-sunken);
+  color: var(--ct-text);
+  font-size: var(--ct-text-sm);
+  padding: var(--ct-space-3) var(--ct-space-4);
+}
+
+.alert-info      { background: var(--ct-info-soft);    border-color: color-mix(in srgb, var(--ct-info) 25%, transparent);    color: var(--ct-info); }
+.alert-secondary { background: var(--ct-surface-sunken); border-color: var(--ct-border); color: var(--ct-text-muted); }
+.alert-danger    { background: var(--ct-danger-soft);  border-color: color-mix(in srgb, var(--ct-danger) 25%, transparent);  color: var(--ct-danger); }
+
+// ── Utilitaires Bootstrap realignes ──────────────────────────────────
+.text-muted { color: var(--ct-text-muted) !important; }
+.fw-semibold { font-weight: var(--ct-weight-semibold) !important; }
+.small { font-size: var(--ct-text-sm); }
+
+// ── Verre depoli ─────────────────────────────────────────────────────
+// Le flou d'arriere-plan ne produit un effet de verre que s'il y a
+// quelque chose derriere : reserve aux surfaces posees sur une image ou
+// un degrade.
+.ct-glass {
+  position: relative;
+  background: var(--ct-verre-fond);
+  backdrop-filter: var(--ct-verre-flou);
+  -webkit-backdrop-filter: var(--ct-verre-flou);
+  border: 1px solid var(--ct-verre-bordure);
+  border-radius: var(--ct-radius-lg);
+
+  // Filet lumineux sur l'arete superieure : c'est ce qui donne
+  // l'impression d'epaisseur, plus que le flou lui-meme.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ct-verre-reflet) 30%,
+      var(--ct-verre-reflet) 70%,
+      transparent
+    );
+    pointer-events: none;
+  }
+}
+
+.ct-glass--sombre {
+  --ct-verre-fond: rgba(12, 20, 18, .55);
+  --ct-verre-bordure: rgba(255, 255, 255, .16);
+  --ct-verre-reflet: rgba(255, 255, 255, .30);
+  color: #fff;
+}
+
+// ── Apparitions ──────────────────────────────────────────────────────
+// Les elements montent et grandissent legerement, avec un depassement
+// discret. Les retards sont poses en cascade par --ct-retard.
+.ct-apparait {
+  opacity: 0;
+  animation: ct-monte var(--ct-duration-entree) var(--ct-ease-rebond) forwards;
+  animation-delay: var(--ct-retard, 0ms);
+}
+
+.ct-apparait--voile {
+  opacity: 0;
+  animation: ct-fade-in var(--ct-duration-entree) var(--ct-ease-sortie) forwards;
+  animation-delay: var(--ct-retard, 0ms);
+}
+
+@for $i from 1 through 10 {
+  .ct-retard-#{$i} { --ct-retard: #{$i * 70}ms; }
+}
+
+@keyframes ct-monte {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+// ── Animations ───────────────────────────────────────────────────────
+@keyframes ct-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes ct-modal-in {
+  from { opacity: 0; transform: translateY(22px) scale(.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ct-drawer-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes ct-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}

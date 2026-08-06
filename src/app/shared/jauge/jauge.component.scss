@@ -1,0 +1,90 @@
+.ct-jauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ct-space-3);
+  margin: 0;
+
+  // Chaque ton definit sa couleur vive et sa nuance claire.
+  &[data-ton="primaire"] { --j-vif: #2fa66a; --j-clair: #7ee0a8; }
+  &[data-ton="accent"]   { --j-vif: #37a8e0; --j-clair: #8fd8ff; }
+  &[data-ton="succes"]   { --j-vif: #00b34e; --j-clair: #7bf0ad; }
+  &[data-ton="alerte"]   { --j-vif: #e0a33c; --j-clair: #ffd894; }
+  &[data-ton="danger"]   { --j-vif: #e56767; --j-clair: #ffb0b0; }
+}
+
+.ct-jauge__cercle {
+  position: relative;
+  display: grid;
+  place-items: center;
+
+  // Halo diffus derriere le cercle : c'est lui qui donne l'impression
+  // que la jauge emet de la lumiere plutot qu'elle n'en reflete.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--j-vif) 26%, transparent) 0%, transparent 68%);
+    filter: blur(10px);
+    pointer-events: none;
+  }
+}
+
+.ct-jauge__stop-debut { stop-color: var(--j-vif); }
+.ct-jauge__stop-fin   { stop-color: var(--j-clair); }
+
+.ct-jauge__piste {
+  stroke: var(--ct-border);
+  opacity: .7;
+}
+
+.ct-jauge__arc {
+  // Le trace se remplit a l'affichage, puis a chaque changement de valeur.
+  transition: stroke-dashoffset 1100ms var(--ct-ease-sortie);
+}
+
+// ── Contenu central ──────────────────────────────────────────────────
+.ct-jauge__centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.ct-jauge__valeur {
+  font-size: var(--ct-text-2xl);
+  font-weight: var(--ct-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ct-text);
+
+  small {
+    font-size: .5em;
+    font-weight: var(--ct-weight-medium);
+    margin-left: 1px;
+    color: var(--ct-text-muted);
+  }
+}
+
+.ct-jauge__legende {
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-subtle);
+  text-align: center;
+  max-width: 84%;
+}
+
+.ct-jauge__libelle {
+  font-size: var(--ct-text-sm);
+  font-weight: var(--ct-weight-medium);
+  color: var(--ct-text-muted);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-jauge__arc { transition: none; }
+}

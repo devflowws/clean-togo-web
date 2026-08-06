@@ -1,0 +1,76 @@
+// La feuille reprend les styles definis pour la fiche de tournee ; ce
+// fichier ne porte que les elements propres au rapport.
+
+.ct-rapport-chiffres {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ct-space-3);
+}
+
+.ct-rapport-chiffre {
+  text-align: center;
+  padding: var(--ct-space-4) var(--ct-space-3);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius);
+}
+
+.ct-rapport-nombre {
+  display: block;
+  font-size: var(--ct-text-2xl);
+  font-weight: var(--ct-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ct-primary-700);
+}
+
+.ct-rapport-legende {
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-muted);
+}
+
+.ct-jauges-rapport {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ct-space-4);
+  margin-bottom: var(--ct-space-6);
+  padding: var(--ct-space-6) var(--ct-space-5);
+}
+
+.ct-rapport-graphe {
+  height: 300px;
+  width: 100%;
+}
+
+// ── Tableau d'indicateurs ────────────────────────────────────────────
+.ct-col-valeur {
+  width: 130px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ct-weight-semibold);
+}
+
+// Barre de repartition : un aplat plein reste lisible meme imprime en
+// nuances de gris.
+.ct-barre {
+  display: block;
+  height: 9px;
+  border-radius: var(--ct-radius-full);
+  background: var(--ct-surface-sunken);
+  border: 1px solid var(--ct-border);
+  overflow: hidden;
+}
+
+.ct-barre__valeur {
+  display: block;
+  height: 100%;
+  background: var(--ct-primary-600);
+}
+
+@media (max-width: 900px) {
+  .ct-rapport-chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-jauges-rapport { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .ct-rapport-graphe { height: 240px; }
+}

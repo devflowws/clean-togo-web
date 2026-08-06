@@ -1,0 +1,256 @@
+<div class="ct-page-head">
+  <div>
+    <h1 class="ct-page-head__title">
+      Planification des tournees
+      <span class="ct-count" *ngIf="!loading">{{ tours.length }}</span>
+    </h1>
+    <p class="ct-page-head__subtitle">Vue hebdomadaire et affectation des chauffeurs</p>
+  </div>
+
+  <button class="btn btn-success" (click)="openCreate()">
+    <app-icon name="plus" [size]="16"></app-icon>
+    Creer une tournee
+  </button>
+</div>
+
+<!-- Vue semaine -->
+<section class="ct-card ct-week">
+
+  <div class="ct-week__head">
+    <div>
+      <h2 class="ct-card__title">Semaine du {{ libelleSemaine }}</h2>
+      <p class="ct-page-head__subtitle">
+        {{ totalSemaine }} tournee{{ totalSemaine > 1 ? 's' : '' }} planifiee{{ totalSemaine > 1 ? 's' : '' }}
+      </p>
+    </div>
+
+    <div class="ct-week__nav">
+      <button class="ct-action" type="button" (click)="semainePrecedente()" aria-label="Semaine precedente">
+        <app-icon name="chevron-gauche" [size]="16"></app-icon>
+      </button>
+      <button class="btn btn-outline-secondary btn-sm" (click)="semaineCourante()">Aujourd'hui</button>
+      <button class="ct-action" type="button" (click)="semaineSuivante()" aria-label="Semaine suivante">
+        <app-icon name="chevron-droite" [size]="16"></app-icon>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" aria-hidden="true">
+    <span class="ct-skeleton ct-skeleton--card"></span>
+  </div>
+
+  <div class="ct-week__grid" *ngIf="!loading">
+    <div class="ct-day" *ngFor="let d of week" [class.is-today]="estAujourdhui(d.dateISO)">
+
+      <div class="ct-day__head">
+        <span class="ct-day__name">{{ d.label.slice(0, 3) }}</span>
+        <span class="ct-day__num">{{ numeroJour(d.dateISO) }}</span>
+      </div>
+
+      <div class="ct-day__body">
+        <button class="ct-chip" *ngFor="let t of d.items"
+                type="button"
+                [ngClass]="chipClass(t)"
+                (click)="openDetails(t)">
+          <span class="ct-chip__zone">{{ quartierOf(t) }}</span>
+          <span class="ct-chip__driver">{{ driverName(t) }}</span>
+        </button>
+
+        <button class="ct-day__add" type="button"
+                (click)="openCreate(d.dateISO)"
+                [attr.aria-label]="'Ajouter une tournee le ' + d.dateISO">
+          <app-icon name="plus" [size]="14"></app-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Liste des tournees -->
+<section class="ct-card">
+  <div class="ct-card__header">
+    <h2 class="ct-card__title">Toutes les tournees</h2>
+  </div>
+
+  <div *ngIf="loading" aria-hidden="true">
+    <span class="ct-skeleton ct-skeleton--row" *ngFor="let i of [1,2,3]"></span>
+  </div>
+
+  <div class="ct-tours-grid" *ngIf="!loading && tours.length">
+    <article class="ct-tour" *ngFor="let t of tours">
+
+      <div class="ct-tour__head">
+        <div class="ct-tour__zone">
+          <app-icon name="localisation" [size]="15"></app-icon>
+          <span>{{ quartierOf(t) }}</span>
+        </div>
+        <span class="ct-badge" [ngClass]="statusClass(t.status)">{{ t.status }}</span>
+      </div>
+
+      <dl class="ct-tour__meta">
+        <div>
+          <dt>Date</dt>
+          <dd class="ct-cell-num">{{ t.dateISO }}</dd>
+        </div>
+        <div>
+          <dt>Chauffeur</dt>
+          <dd [class.ct-cell-muted]="t.chauffeurId == null">{{ driverName(t) }}</dd>
+        </div>
+        <div>
+          <dt>Foyers</dt>
+          <dd class="ct-cell-num">{{ t.foyersCount ?? '—' }}</dd>
+        </div>
+      </dl>
+
+      <!-- Affectation rapide, sans ouvrir la modale -->
+      <div class="ct-tour__assign">
+        <label class="form-label" [attr.for]="'aff-' + t.id">Affecter</label>
+        <!-- ngModel plutot que [value] : sur un <select>, [value] est pose
+             avant que les <option> existent et ne selectionne donc rien. -->
+        <select class="form-select form-select-sm" [id]="'aff-' + t.id"
+                [ngModel]="t.chauffeurId ?? null"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="affecter(t, $event)">
+          <option [ngValue]="null">Non assigne</option>
+          <option *ngFor="let d of drivers" [ngValue]="d.id">{{ d.prenom }} {{ d.nom }}</option>
+        </select>
+      </div>
+
+      <div class="ct-tour__actions">
+        <button class="btn btn-sm btn-outline-warning" *ngIf="t.status === 'Planifiée'"
+                (click)="changerStatut(t, 'En cours')">Demarrer</button>
+
+        <button class="btn btn-sm btn-outline-success" *ngIf="t.status === 'En cours'"
+                (click)="changerStatut(t, 'Terminée')">Cloturer</button>
+
+        <span class="ct-toolbar__spacer"></span>
+
+        <!-- La fiche papier prend le relais si le telephone du chauffeur
+             est hors service. -->
+        <a class="ct-action" [routerLink]="['/admin/tours', t.id, 'fiche']"
+           title="Fiche imprimable" aria-label="Fiche imprimable">
+          <app-icon name="commentaires" [size]="16"></app-icon>
+        </a>
+        <button class="ct-action" type="button" (click)="openEdit(t)" title="Modifier" aria-label="Modifier">
+          <app-icon name="modifier" [size]="16"></app-icon>
+        </button>
+        <button class="ct-action ct-action--danger" type="button" (click)="remove(t)" title="Supprimer" aria-label="Supprimer">
+          <app-icon name="supprimer" [size]="16"></app-icon>
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <app-table-empty *ngIf="!loading && !tours.length"
+                   message="Aucune tournee planifiee"
+                   detail="Creez une tournee pour affecter un chauffeur a un quartier a une date donnee."
+                   icone="tournees"></app-table-empty>
+</section>
+
+<!-- Modale creation / modification -->
+<div class="ct-modal-backdrop" *ngIf="modalOpen">
+  <div class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="titre-modale-tournee">
+
+    <div class="ct-modal__head">
+      <div>
+        <h2 class="ct-modal__title" id="titre-modale-tournee">
+          {{ editing ? 'Modifier la tournee' : 'Nouvelle tournee' }}
+        </h2>
+        <p class="ct-modal__subtitle">Quartier desservi, date de passage et chauffeur affecte</p>
+      </div>
+      <button class="ct-modal__close" type="button" (click)="closeModal()" aria-label="Fermer">
+        <app-icon name="fermer" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <div class="ct-form-grid">
+      <div>
+        <label class="form-label" for="to-date">Date de passage</label>
+        <input id="to-date" class="form-control" type="date" [(ngModel)]="form.dateISO" />
+      </div>
+
+      <div>
+        <label class="form-label" for="to-quartier">Quartier</label>
+        <input id="to-quartier" class="form-control" list="liste-quartiers"
+               [(ngModel)]="form.quartier" placeholder="Be-Kpota" />
+        <datalist id="liste-quartiers">
+          <option *ngFor="let q of quartiers" [value]="q"></option>
+        </datalist>
+        <div class="form-text">
+          Separez par des virgules pour couvrir plusieurs quartiers. Un quartier
+          inconnu est cree automatiquement.
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label" for="to-chauffeur">Chauffeur</label>
+        <select id="to-chauffeur" class="form-select" [(ngModel)]="form.chauffeurId">
+          <option [ngValue]="null">Non assigne</option>
+          <option *ngFor="let d of drivers" [ngValue]="d.id">{{ d.prenom }} {{ d.nom }}</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="form-label" for="to-foyers">Nombre de foyers</label>
+        <input id="to-foyers" class="form-control" type="number" min="0" [(ngModel)]="form.foyersCount" />
+      </div>
+
+      <div class="ct-form-grid__full">
+        <label class="form-label" for="to-statut">Statut</label>
+        <select id="to-statut" class="form-select" [(ngModel)]="form.status">
+          <option *ngFor="let s of statuts" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ct-modal__foot">
+      <button class="btn btn-outline-secondary" (click)="closeModal()" [disabled]="saving">Annuler</button>
+      <button class="btn btn-success" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Panneau de details -->
+<div class="ct-drawer-backdrop" *ngIf="details" (click)="closeDetails()">
+  <aside class="ct-drawer" (click)="$event.stopPropagation()" role="dialog" aria-label="Details de la tournee">
+    <div class="ct-modal__head">
+      <div>
+        <h2 class="ct-modal__title">{{ quartierOf(details) }}</h2>
+        <p class="ct-modal__subtitle">{{ details.dateISO }}</p>
+      </div>
+      <button class="ct-modal__close" type="button" (click)="closeDetails()" aria-label="Fermer">
+        <app-icon name="fermer" [size]="18"></app-icon>
+      </button>
+    </div>
+
+    <dl class="ct-detail-list">
+      <div>
+        <dt>Statut</dt>
+        <dd><span class="ct-badge" [ngClass]="statusClass(details.status)">{{ details.status }}</span></dd>
+      </div>
+      <div>
+        <dt>Chauffeur</dt>
+        <dd>{{ driverName(details) }}</dd>
+      </div>
+      <div>
+        <dt>Foyers a desservir</dt>
+        <dd class="ct-cell-num">{{ details.foyersCount ?? '—' }}</dd>
+      </div>
+      <div *ngIf="details.secteurs?.length">
+        <dt>Secteurs couverts</dt>
+        <dd class="ct-detail-tags">
+          <span class="ct-badge ct-badge--neutral" *ngFor="let s of details.secteurs">
+            {{ s.nom_secteur }}
+          </span>
+        </dd>
+      </div>
+    </dl>
+
+    <div class="ct-modal__foot">
+      <button class="btn btn-outline-secondary" (click)="openEdit(details)">Modifier</button>
+      <button class="btn btn-outline-danger" (click)="remove(details)">Supprimer</button>
+    </div>
+  </aside>
+</div>

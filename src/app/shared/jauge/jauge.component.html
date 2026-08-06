@@ -1,0 +1,49 @@
+<figure class="ct-jauge" [attr.data-ton]="ton">
+
+  <div class="ct-jauge__cercle" [style.width.px]="taille" [style.height.px]="taille">
+    <svg [attr.width]="taille" [attr.height]="taille"
+         [attr.viewBox]="'0 0 ' + taille + ' ' + taille"
+         role="img" [attr.aria-label]="libelle + ' : ' + pourcentage + ' pour cent'">
+
+      <defs>
+        <!-- Degrade de l'arc, du ton vers sa nuance claire -->
+        <linearGradient [attr.id]="uid + '-trait'" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" class="ct-jauge__stop-debut" />
+          <stop offset="100%" class="ct-jauge__stop-fin" />
+        </linearGradient>
+
+        <!-- Halo lumineux applique au trace -->
+        <filter [attr.id]="uid + '-halo'" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="flou" />
+          <feMerge>
+            <feMergeNode in="flou" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Piste -->
+      <circle class="ct-jauge__piste"
+              [attr.cx]="centre" [attr.cy]="centre" [attr.r]="rayon"
+              [attr.stroke-width]="epaisseur" fill="none" />
+
+      <!-- Arc de valeur, demarre a midi -->
+      <circle class="ct-jauge__arc"
+              [attr.cx]="centre" [attr.cy]="centre" [attr.r]="rayon"
+              [attr.stroke-width]="epaisseur" fill="none"
+              stroke-linecap="round"
+              [attr.stroke]="'url(#' + uid + '-trait)'"
+              [attr.filter]="'url(#' + uid + '-halo)'"
+              [attr.stroke-dasharray]="circonference"
+              [attr.stroke-dashoffset]="offset"
+              [attr.transform]="'rotate(-90 ' + centre + ' ' + centre + ')'" />
+    </svg>
+
+    <div class="ct-jauge__centre">
+      <span class="ct-jauge__valeur">{{ valeur }}<small>{{ unite }}</small></span>
+      <span class="ct-jauge__legende" *ngIf="legende">{{ legende }}</span>
+    </div>
+  </div>
+
+  <figcaption class="ct-jauge__libelle" *ngIf="libelle">{{ libelle }}</figcaption>
+</figure>

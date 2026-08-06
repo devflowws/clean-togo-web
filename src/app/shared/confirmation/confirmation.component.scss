@@ -1,0 +1,176 @@
+.ct-conf {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: var(--ct-space-4);
+
+  // Teinte propre a la nature de l'action.
+  &[data-ton="danger"]        { --conf-teinte: var(--ct-danger); }
+  &[data-ton="avertissement"] { --conf-teinte: var(--ct-warning); }
+  &[data-ton="primaire"]      { --conf-teinte: var(--ct-primary-500); }
+}
+
+// ── Voile ────────────────────────────────────────────────────────────
+.ct-conf__voile {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  cursor: default;
+  background: rgba(6, 14, 12, .55);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  animation: ct-conf-voile 260ms var(--ct-ease-sortie) forwards;
+}
+
+@keyframes ct-conf-voile {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+// ── Boite ────────────────────────────────────────────────────────────
+.ct-conf__boite {
+  position: relative;
+  width: min(420px, 100%);
+  padding: var(--ct-space-8) var(--ct-space-7) var(--ct-space-6);
+  text-align: center;
+  border-radius: var(--ct-radius-xl);
+  background: var(--ct-surface-raised);
+  border: 1px solid var(--ct-border);
+  box-shadow: var(--ct-shadow-xl);
+  animation: ct-conf-entree 420ms var(--ct-ease-rebond) forwards;
+
+  // Voile colore tres discret, raccorde a la nature de l'action.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      120% 80% at 50% 0%,
+      color-mix(in srgb, var(--conf-teinte) 14%, transparent) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+}
+
+@keyframes ct-conf-entree {
+  from { opacity: 0; transform: translateY(18px) scale(.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+// ── Icone cerclee ────────────────────────────────────────────────────
+.ct-conf__marque {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto var(--ct-space-5);
+}
+
+.ct-conf__disque {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--conf-teinte) 16%, var(--ct-surface));
+  color: var(--conf-teinte);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--conf-teinte) 30%, transparent);
+}
+
+.ct-conf__anneau {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--conf-teinte) 40%, transparent);
+  animation: ct-conf-respire 2.8s var(--ct-ease) infinite;
+}
+
+.ct-conf__anneau--interne { width: 76px; height: 76px; }
+
+.ct-conf__anneau--externe {
+  width: 96px;
+  height: 96px;
+  border-color: color-mix(in srgb, var(--conf-teinte) 22%, transparent);
+  animation-delay: .45s;
+}
+
+@keyframes ct-conf-respire {
+  0%   { transform: scale(1);    opacity: .8; }
+  60%  { transform: scale(1.09); opacity: .1; }
+  100% { transform: scale(1);    opacity: .8; }
+}
+
+// ── Textes ───────────────────────────────────────────────────────────
+.ct-conf__titre {
+  margin: 0 0 var(--ct-space-2);
+  font-size: var(--ct-text-lg);
+  font-weight: var(--ct-weight-semibold);
+  letter-spacing: -0.015em;
+}
+
+// L'element vise est repete pour lever toute ambiguite sur ce qui va
+// disparaitre.
+.ct-conf__cible {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 var(--ct-space-3);
+  padding: 0.3em 0.85em;
+  border-radius: var(--ct-radius-full);
+  background: var(--ct-surface-sunken);
+  border: 1px solid var(--ct-border);
+  font-size: var(--ct-text-sm);
+  font-weight: var(--ct-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-conf__message {
+  margin: 0;
+  font-size: var(--ct-text-sm);
+  line-height: var(--ct-leading-relaxed);
+  color: var(--ct-text-muted);
+}
+
+.ct-conf__detail {
+  margin: var(--ct-space-2) 0 0;
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-subtle);
+}
+
+// ── Actions ──────────────────────────────────────────────────────────
+.ct-conf__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ct-space-2);
+  margin-top: var(--ct-space-6);
+
+  .btn { width: 100%; }
+}
+
+.ct-conf__valider {
+  background: var(--conf-teinte);
+  border-color: var(--conf-teinte);
+  color: #fff;
+  font-weight: var(--ct-weight-semibold);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--conf-teinte) 35%, transparent);
+
+  &:hover, &:focus {
+    background: color-mix(in srgb, var(--conf-teinte) 85%, #000);
+    border-color: color-mix(in srgb, var(--conf-teinte) 85%, #000);
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-conf__boite,
+  .ct-conf__voile { animation: none; }
+  .ct-conf__anneau { animation: none; }
+}

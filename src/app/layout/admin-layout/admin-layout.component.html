@@ -1,0 +1,22 @@
+<div class="ct-shell"
+     [class.ct-shell--collapsed]="navReduite && !petitEcran"
+     [class.ct-shell--tiroir]="petitEcran"
+     [class.ct-shell--tiroir-ouvert]="tiroirOuvert">
+
+  <app-sidebar [reduite]="navReduite && !petitEcran"></app-sidebar>
+
+  <!-- Voile du tiroir, sur petit ecran uniquement -->
+  <button class="ct-shell__voile" type="button" tabindex="-1"
+          aria-label="Fermer la navigation"
+          *ngIf="petitEcran && tiroirOuvert"
+          (click)="fermerTiroir()"></button>
+
+  <div class="ct-content">
+    <app-topbar [reduite]="navReduite && !petitEcran"
+                (basculerNavigation)="basculerNavigation()"></app-topbar>
+
+    <main class="ct-page">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

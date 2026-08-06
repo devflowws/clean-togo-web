@@ -1,0 +1,96 @@
+:host { display: block; height: 100%; }
+
+.ct-stat {
+  position: relative;
+  height: 100%;
+  padding: var(--ct-space-4) var(--ct-space-5) var(--ct-space-5);
+  background: var(--ct-surface);
+  border: 1px solid var(--ct-border);
+  border-radius: var(--ct-radius-lg);
+  box-shadow: var(--ct-shadow-xs);
+  overflow: hidden;
+  transition: box-shadow var(--ct-duration) var(--ct-ease),
+              transform var(--ct-duration) var(--ct-ease);
+
+  // Filet de couleur : identifie la metrique d'un coup d'oeil sans
+  // colorer tout le fond, ce qui nuirait a la lisibilite du chiffre.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--ton-couleur);
+  }
+
+  &:hover {
+    box-shadow: var(--ct-shadow);
+    transform: translateY(-1px);
+  }
+
+  // ── Declinaisons de ton ────────────────────────────────────────────
+  &[data-ton="primary"] { --ton-couleur: var(--ct-primary-600); --ton-fond: var(--ct-primary-soft); }
+  &[data-ton="accent"]  { --ton-couleur: var(--ct-accent-500);  --ton-fond: var(--ct-accent-soft); }
+  &[data-ton="success"] { --ton-couleur: var(--ct-success);     --ton-fond: var(--ct-success-soft); }
+  &[data-ton="warning"] { --ton-couleur: var(--ct-warning);     --ton-fond: var(--ct-warning-soft); }
+  &[data-ton="danger"]  { --ton-couleur: var(--ct-danger);      --ton-fond: var(--ct-danger-soft); }
+}
+
+.ct-stat__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--ct-space-3);
+}
+
+.ct-stat__icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ct-radius);
+  background: var(--ton-fond);
+  color: var(--ton-couleur);
+}
+
+.ct-stat__trend {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--ct-text-xs);
+  font-weight: var(--ct-weight-semibold);
+  padding: 0.2em 0.55em;
+  border-radius: var(--ct-radius-full);
+  background: var(--ct-surface-sunken);
+  color: var(--ct-text-muted);
+
+  &.is-up   { background: var(--ct-success-soft); color: var(--ct-success); }
+  &.is-down { background: var(--ct-danger-soft);  color: var(--ct-danger); }
+}
+
+.ct-stat__label {
+  font-size: var(--ct-text-sm);
+  color: var(--ct-text-muted);
+  margin-bottom: var(--ct-space-1);
+}
+
+.ct-stat__value {
+  font-size: var(--ct-text-2xl);
+  font-weight: var(--ct-weight-bold);
+  letter-spacing: var(--ct-tracking-tight);
+  line-height: 1.1;
+  color: var(--ct-text);
+  // Chiffres de largeur fixe : les compteurs ne tressautent pas
+  // lorsqu'une valeur change.
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-stat__value-skeleton {
+  height: 1.75rem;
+  width: 60%;
+  margin-top: 2px;
+}
+
+.ct-stat__note {
+  margin-top: var(--ct-space-2);
+  font-size: var(--ct-text-xs);
+  color: var(--ct-text-subtle);
+}

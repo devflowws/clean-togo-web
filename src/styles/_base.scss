@@ -1,0 +1,121 @@
+// =====================================================================
+//  Base — reinitialisation legere et reglages typographiques globaux
+// =====================================================================
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--ct-font);
+  font-size: var(--ct-text-base);
+  line-height: var(--ct-leading-normal);
+  color: var(--ct-text);
+  background: var(--ct-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--ct-duration) var(--ct-ease),
+              color var(--ct-duration) var(--ct-ease);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 var(--ct-space-2);
+  font-weight: var(--ct-weight-semibold);
+  line-height: var(--ct-leading-tight);
+  letter-spacing: var(--ct-tracking-tight);
+  color: var(--ct-text);
+}
+
+h1 { font-size: var(--ct-text-3xl); }
+h2 { font-size: var(--ct-text-2xl); }
+h3 { font-size: var(--ct-text-xl); }
+h4 { font-size: var(--ct-text-lg); }
+
+p { margin: 0 0 var(--ct-space-3); }
+
+a {
+  color: var(--ct-accent-600);
+  text-decoration: none;
+  transition: color var(--ct-duration-fast) var(--ct-ease);
+
+  &:hover { color: var(--ct-accent-700); }
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--ct-border);
+  margin: var(--ct-space-4) 0;
+  opacity: 1;
+}
+
+code, pre { font-family: var(--ct-font-mono); font-size: 0.9em; }
+
+// ── Accessibilite : anneau de focus visible et coherent ──────────────
+:focus { outline: none; }
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ct-ring);
+  border-radius: var(--ct-radius-sm);
+}
+
+// ── Selection ────────────────────────────────────────────────────────
+::selection {
+  background: var(--ct-primary-200);
+  color: var(--ct-primary-900);
+}
+
+:root[data-theme="dark"] ::selection {
+  background: var(--ct-primary-700);
+  color: #fff;
+}
+
+// ── Barres de defilement ─────────────────────────────────────────────
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ct-border-strong) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+*::-webkit-scrollbar-thumb {
+  background: var(--ct-border-strong);
+  border-radius: var(--ct-radius-full);
+  border: 3px solid transparent;
+  background-clip: content-box;
+
+  &:hover { background: var(--ct-neutral-400); background-clip: content-box; }
+}
+
+// ── Respect des preferences de mouvement reduit ──────────────────────
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ── Utilitaire lecteurs d'ecran ──────────────────────────────────────
+.ct-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
