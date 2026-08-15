@@ -152,14 +152,9 @@
         </select>
       </div>
 
-      <!-- Le mot de passe n'est demande qu'a la creation du compte -->
       <div class="ct-form-grid__full" *ngIf="!editing">
-        <label class="form-label" for="ch-mdp">Mot de passe initial</label>
-        <input id="ch-mdp" class="form-control" type="password" [(ngModel)]="form.password"
-               autocomplete="new-password"
-               placeholder="8 caracteres minimum" />
         <div class="form-text">
-          Le chauffeur utilisera ces identifiants pour se connecter a l'application mobile.
+          Un mot de passe temporaire securise sera genere a la creation. Transmettez-le au chauffeur, qui pourra ensuite le modifier.
         </div>
       </div>
     </div>
