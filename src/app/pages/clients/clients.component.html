@@ -6,6 +6,10 @@
     </h1>
     <p class="ct-page-head__subtitle">Comptes des foyers abonnes au service de collecte</p>
   </div>
+  <button class="btn btn-success" (click)="openAdd()">
+    <app-icon name="plus" [size]="16"></app-icon>
+    Ajouter un client
+  </button>
 </div>
 
 <section class="ct-card">
@@ -89,18 +93,18 @@
                    [message]="q ? 'Aucun resultat' : 'Aucun client enregistre'"
                    [detail]="q
                      ? 'Aucun client ne correspond a votre recherche. Essayez un autre terme.'
-                     : 'Les foyers qui souscrivent au service depuis l\'application mobile apparaitront ici.'"
+                   : 'Creez le premier compte client pour demarrer.'"
                    icone="clients"></app-table-empty>
 </section>
 
 <!-- Modale de modification -->
-<div class="ct-modal-backdrop" *ngIf="editing">
+<div class="ct-modal-backdrop" *ngIf="modalOpen">
   <div class="ct-modal" role="dialog" aria-modal="true" aria-labelledby="titre-modale-client">
 
     <div class="ct-modal__head">
       <div>
-        <h2 class="ct-modal__title" id="titre-modale-client">Modifier le client</h2>
-        <p class="ct-modal__subtitle">{{ editForm.prenom }} {{ editForm.nom }}</p>
+        <h2 class="ct-modal__title" id="titre-modale-client">{{ editing ? 'Modifier le client' : 'Nouveau client' }}</h2>
+        <p class="ct-modal__subtitle">{{ editing ? (editForm.prenom + ' ' + editForm.nom) : 'Creation du compte client' }}</p>
       </div>
       <button class="ct-modal__close" type="button" (click)="closeEdit()" aria-label="Fermer">
         <app-icon name="fermer" [size]="18"></app-icon>
@@ -145,6 +149,12 @@
           <option [ngValue]="true">Actif</option>
           <option [ngValue]="false">Suspendu</option>
         </select>
+      </div>
+
+      <div class="ct-form-grid__full" *ngIf="!editing">
+        <div class="form-text">
+          Un mot de passe temporaire securise sera genere a la creation. Transmettez-le au client, qui pourra ensuite le modifier.
+        </div>
       </div>
     </div>
 
