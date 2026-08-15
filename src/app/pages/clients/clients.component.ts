@@ -21,6 +21,7 @@ export class ClientsComponent implements OnInit {
 
   // modal edit
   editing: User | null = null;
+  modalOpen = false;
   editForm = {
     id: '' as string | number,
     nom: '',
@@ -80,6 +81,7 @@ export class ClientsComponent implements OnInit {
 
   openEdit(c: User) {
     this.editing = c;
+    this.modalOpen = true;
 
     this.editForm = {
       id: c.id ?? '',
@@ -96,6 +98,16 @@ export class ClientsComponent implements OnInit {
 
   closeEdit() {
     this.editing = null;
+    this.modalOpen = false;
+  }
+
+  openAdd() {
+    this.editing = null;
+    this.editForm = {
+      id: '', nom: '', prenom: '', email: '', phone: '', username: '',
+      role: 'CLIENT', statut: true, quartier: ''
+    };
+    this.modalOpen = true;
   }
 
   /**
@@ -104,10 +116,10 @@ export class ClientsComponent implements OnInit {
    * « Method not implemented. » : la modale ne sauvegardait jamais rien.
    */
   saveEdit() {
-    if (!this.editing) return;
 
+    const creation = !this.editing;
     const updated: User = {
-      id: this.editForm.id,
+      id: creation ? undefined : this.editForm.id,
       role: this.editForm.role,
       nom: this.editForm.nom.trim(),
       prenom: this.editForm.prenom.trim(),
@@ -120,9 +132,12 @@ export class ClientsComponent implements OnInit {
 
     this.saving = true;
     this.users.saveClient(updated).subscribe({
-      next: () => {
+      next: (response: User & { motDePasseInitial?: string }) => {
         this.saving = false;
-        this.toasts.success('Client enregistré.');
+        if (creation && response.motDePasseInitial) {
+          window.alert(`Compte client créé. Mot de passe temporaire : ${response.motDePasseInitial}\n\nTransmettez-le de façon sécurisée au client.`);
+        }
+        this.toasts.success(creation ? 'Client créé.' : 'Client enregistré.');
         this.closeEdit();
         this.refresh();
       },
