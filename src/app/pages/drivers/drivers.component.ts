@@ -113,11 +113,6 @@ export class DriversComponent implements OnInit {
     }
 
     const creation = !this.editing;
-    if (creation && this.form.password.trim().length < 6) {
-      this.toasts.warning("Définissez un mot de passe d'au moins 6 caractères pour le nouveau compte.");
-      return;
-    }
-
     const driver: User = {
       id: creation ? undefined : this.form.id,
       role: 'CHAUFFEUR',
@@ -131,15 +126,13 @@ export class DriversComponent implements OnInit {
       statut: this.form.statut,
     };
 
-    // Le mot de passe n'est transmis que s'il a été saisi.
-    if (this.form.password.trim()) {
-      driver.password = this.form.password.trim();
-    }
-
     this.saving = true;
     this.users.saveDriver(driver).subscribe({
-      next: () => {
+      next: (response: User & { motDePasseInitial?: string }) => {
         this.saving = false;
+        if (creation && response.motDePasseInitial) {
+          window.alert(`Compte chauffeur créé. Mot de passe temporaire : ${response.motDePasseInitial}\n\nTransmettez-le de façon sécurisée au chauffeur.`);
+        }
         this.toasts.success(creation ? 'Chauffeur créé.' : 'Chauffeur modifié.');
         this.close();
         this.refresh();
