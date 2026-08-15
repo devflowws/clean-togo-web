@@ -32,7 +32,9 @@ export class AuthInterceptor implements HttpInterceptor {
   ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    // Les routes d'authentification ne portent pas de jeton d'acces.
+    // Seules la connexion et le renouvellement sont anonymes. La creation
+    // d'un compte est reservee a un administrateur et doit donc porter son
+    // jeton d'acces.
     if (this.estRouteAuthentification(req.url)) {
       return next.handle(req);
     }
@@ -52,7 +54,6 @@ export class AuthInterceptor implements HttpInterceptor {
 
   private estRouteAuthentification(url: string): boolean {
     return url.includes('/api/auth/authenticate')
-        || url.includes('/api/auth/register')
         || url.includes('/api/auth/refresh');
   }
 
