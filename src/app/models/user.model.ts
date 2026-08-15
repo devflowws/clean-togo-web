@@ -42,7 +42,7 @@ export interface RegisterRequest {
   username: string;
   phone: string;
   quartier: string;
-  password: string;
+  password?: string;
   role: UserRole;
   statut: boolean;
   permis?: string;
