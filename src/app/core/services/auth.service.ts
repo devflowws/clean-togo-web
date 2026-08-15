@@ -16,6 +16,7 @@ export interface LoginResponse {
   username?:     string;
   email?:        string;
   role?:         string;
+  motDePasseInitial?: string;
 }
 
 /** Profil renvoye par /api/auth/me. */
