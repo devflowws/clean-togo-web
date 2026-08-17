@@ -65,6 +65,23 @@
     </div>
   </section>
 
+  <section class="ct-feuille__section">
+    <h2 class="ct-feuille__titre-secteur">Suivi des collectes</h2>
+    <p *ngIf="!passages.length">Aucune collecte validée n'est encore enregistrée.</p>
+    <table class="ct-feuille__table" *ngIf="passages.length">
+      <thead>
+        <tr><th>Adresse</th><th>Passage chauffeur</th><th>Confirmation client</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let passage of passages">
+          <td>{{ passage.foyerAdresse || 'Adresse non renseignée' }}</td>
+          <td>{{ passage.dateValidation | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ libellePassage(passage.statut) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
   <!-- Jauges, retirees a l'impression au profit du tableau -->
   <section class="ct-card ct-jauges-rapport ct-sans-impression">
     <app-jauge [valeur]="tauxRealisation" libelle="Taux de realisation"
