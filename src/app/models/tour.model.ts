@@ -54,13 +54,17 @@ export interface Tour {
   status?: TourStatusLabel;
 }
 
-/** Payload attendu par POST /courses/save et PUT /courses/update/{id}. */
+/** Payload attendu par POST /courses/save et PUT /courses/update/{id}.
+ *  Le nombre de foyers n'est plus utilisé côté planification, mais on le garde
+ *  optionnel pour rester compatible avec d'anciens appels et les payloads
+ *  legacy du front.
+ */
 export interface TourPayload {
   date_passage: string;
   chauffeurId: number | null;
   secteurs: string[];
-  foyersCount: number;
-  statut: StatutCourse;
+  foyersCount?: number | null;
+  statut?: StatutCourse;
   heureDebut?: string | null;
   heureFin?: string | null;
 }
