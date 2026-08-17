@@ -42,19 +42,33 @@
     display: none !important;
   }
 
-  .ct-shell {
+  .ct-shell,
+  .ct-content,
+  .ct-page,
+  .ct-feuille {
     display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
   }
 
   .ct-content::before { display: none !important; }
 
   .ct-page {
     padding: 0 !important;
-    max-width: none !important;
     animation: none !important;
   }
 
   .ct-page > * { animation: none !important; }
+
+  .ct-feuille > * {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 
   // Le verre depoli n'a aucun sens sur papier et consomme de l'encre.
   .ct-card,
@@ -101,10 +115,14 @@
 @media print {
   .ct-feuille {
     max-width: none;
+    width: 100%;
     padding: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
+    margin: 0;
+    box-sizing: border-box;
+    break-inside: avoid;
   }
 }
 
