@@ -42,13 +42,10 @@ export class ToursComponent implements OnInit {
     dateISO: this.toISO(new Date()),
     quartier: '',
     chauffeurId: null as number | null,
-    foyersCount: 20,
-    status: 'Planifiée' as TourStatusLabel,
   };
 
   details: Tour | null = null;
 
-  readonly statuts: TourStatusLabel[] = ['Planifiée', 'En cours', 'Terminée', 'Annulée'];
 
   constructor(
     private toursSvc: ToursService,
@@ -200,8 +197,6 @@ export class ToursComponent implements OnInit {
       dateISO: dateISO ?? this.toISO(new Date()),
       quartier: this.quartiers[0] ?? '',
       chauffeurId: null,
-      foyersCount: 20,
-      status: 'Planifiée',
     };
     this.modalOpen = true;
   }
@@ -214,8 +209,6 @@ export class ToursComponent implements OnInit {
       dateISO: t.dateISO ?? this.toISO(new Date()),
       quartier: quartier === '—' ? '' : quartier,
       chauffeurId: t.chauffeurId != null ? Number(t.chauffeurId) : null,
-      foyersCount: t.foyersCount ?? 20,
-      status: t.status ?? 'Planifiée',
     };
     this.modalOpen = true;
     this.details = null;
@@ -235,8 +228,6 @@ export class ToursComponent implements OnInit {
       date_passage: this.form.dateISO,
       chauffeurId: this.form.chauffeurId,
       secteurs: this.form.quartier.split(',').map(q => q.trim()).filter(Boolean),
-      foyersCount: Number(this.form.foyersCount || 0),
-      statut: LIBELLE_VERS_STATUT[this.form.status],
     };
 
     const enEdition = !!this.editing;
