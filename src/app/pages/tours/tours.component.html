@@ -171,14 +171,13 @@
 
       <div>
         <label class="form-label" for="to-quartier">Quartier</label>
-        <input id="to-quartier" class="form-control" list="liste-quartiers"
-               [(ngModel)]="form.quartier" placeholder="Be-Kpota" />
-        <datalist id="liste-quartiers">
-          <option *ngFor="let q of quartiers" [value]="q"></option>
-        </datalist>
+        <select id="to-quartier" class="form-select" [(ngModel)]="form.quartier">
+          <option value="">Sélectionnez un quartier</option>
+          <option *ngFor="let q of quartiers" [value]="q">{{ q }}</option>
+        </select>
         <div class="form-text">
-          Separez par des virgules pour couvrir plusieurs quartiers. Un quartier
-          inconnu est cree automatiquement.
+          Sélectionnez un quartier. Pour couvrir plusieurs secteurs, choisissez
+          un quartier unique puis modifiez la tournée au besoin.
         </div>
       </div>
 
@@ -190,17 +189,6 @@
         </select>
       </div>
 
-      <div>
-        <label class="form-label" for="to-foyers">Nombre de foyers</label>
-        <input id="to-foyers" class="form-control" type="number" min="0" [(ngModel)]="form.foyersCount" />
-      </div>
-
-      <div class="ct-form-grid__full">
-        <label class="form-label" for="to-statut">Statut</label>
-        <select id="to-statut" class="form-select" [(ngModel)]="form.status">
-          <option *ngFor="let s of statuts" [value]="s">{{ s }}</option>
-        </select>
-      </div>
     </div>
 
     <div class="ct-modal__foot">
