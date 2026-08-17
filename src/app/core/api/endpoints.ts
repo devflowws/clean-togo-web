@@ -68,6 +68,10 @@ export const API = {
     changerStatut:     (id: string | number) => `${base}/courses/${id}/statut`,
   },
 
+  passages: {
+    findAll: `${base}/passages`,
+  },
+
   // ── PAIEMENTS ─────────────────────────────────────────────────
   paiements: {
     findAll:          `${base}/paiements/findAll`,
