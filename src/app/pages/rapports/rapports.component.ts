@@ -13,6 +13,8 @@ import { Payment } from '../../models/payment.model';
 import { Complaint } from '../../models/complaint.model';
 import { User } from '../../models/user.model';
 import { Foyer } from '../../models/foyer.model';
+import { PassageValidation } from '../../models/passage-validation.model';
+import { PassagesService } from '../../core/services/passages.service';
 
 type Periode = 'mois' | 'trimestre' | 'semestre' | 'annee';
 
@@ -43,6 +45,7 @@ export class RapportsComponent implements OnInit {
   clients: User[] = [];
   chauffeurs: User[] = [];
   foyers: Foyer[] = [];
+  passages: PassageValidation[] = [];
 
   private graphique?: Chart;
 
@@ -66,7 +69,8 @@ export class RapportsComponent implements OnInit {
     private readonly paymentsSvc: PaymentsService,
     private readonly complaintsSvc: ComplaintsService,
     private readonly usersSvc: UsersService,
-    private readonly foyersSvc: FoyersService
+    private readonly foyersSvc: FoyersService,
+    private readonly passagesSvc: PassagesService
   ) {}
 
   ngOnInit(): void {
@@ -77,6 +81,7 @@ export class RapportsComponent implements OnInit {
       clients: this.usersSvc.listClients().pipe(catchError(() => of([] as User[]))),
       chauffeurs: this.usersSvc.listDrivers().pipe(catchError(() => of([] as User[]))),
       foyers: this.foyersSvc.list().pipe(catchError(() => of([] as Foyer[]))),
+      passages: this.passagesSvc.list().pipe(catchError(() => of([] as PassageValidation[]))),
     }).subscribe(d => {
       this.tours = d.tours;
       this.paiements = d.paiements;
@@ -84,10 +89,20 @@ export class RapportsComponent implements OnInit {
       this.clients = d.clients;
       this.chauffeurs = d.chauffeurs;
       this.foyers = d.foyers;
+      this.passages = d.passages;
       this.chargement = false;
       this.recalculer();
       this.tracer();
     });
+  }
+
+  libellePassage(statut: PassageValidation['statut']): string {
+    return {
+      EN_ATTENTE: 'En attente chauffeur',
+      VALIDE_PAR_CHAUFFEUR: 'À confirmer par le client',
+      CONFIRME_PAR_CLIENT: 'Confirmée par le client',
+      REFUSE_PAR_CLIENT: 'Refusée par le client',
+    }[statut];
   }
 
   // ── Valeurs derivees ───────────────────────────────────────────────
